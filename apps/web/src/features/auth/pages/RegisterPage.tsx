@@ -167,8 +167,8 @@ export function RegisterPage() {
           label="设置密码"
           name="password"
           autoComplete="new-password"
-          placeholder="请输入 8–20 位密码"
-          hint="8-20 位，需同时包含字母和数字"
+          placeholder="请输入 8–64 位密码"
+          hint="8-64 位，需同时包含字母和数字"
           value={values.password}
           error={errorOf('password')}
           onChange={(e) => setValue('password', e.target.value)}

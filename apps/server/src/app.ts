@@ -17,8 +17,10 @@ import { createAuthRouter } from './modules/auth/auth.routes.js';
 export function createApp(): Express {
   const app = express();
 
-  // 部署在 Nginx / 网关之后时才能信任 X-Forwarded-For，否则 req.ip 恒为代理地址
-  app.set('trust proxy', 1);
+  // 默认不信任 X-Forwarded-For（TRUST_PROXY_HOPS=0）。
+  // 直连部署时一旦开启信任，客户端可伪造 XFF 冒充任意 IP，
+  // 限流分桶与审计日志的 IP 字段会同时失效。仅在确实位于网关之后才设为真实层数。
+  app.set('trust proxy', config.trustProxyHops > 0 ? config.trustProxyHops : false);
   app.disable('x-powered-by');
 
   app.use(
@@ -37,17 +39,22 @@ export function createApp(): Express {
           callback(null, true);
           return;
         }
-        const allowed = config.corsOrigins.includes(origin);
-        callback(allowed ? null : new Error(`CORS 拒绝的来源：${origin}`), allowed);
+        // 不在白名单：返回 false 而非抛 Error。
+        // cors 中间件此时只是不下发 CORS 响应头，由浏览器自行拦截；
+        // 而抛 Error 会落到全局错误处理器，被记为 500 级未捕获异常并打堆栈，
+        // 既语义不对（应为 403），又会用客户端可控的 Origin 字段污染错误日志。
+        callback(null, config.corsOrigins.includes(origin));
       },
       credentials: true,
       methods: ['GET', 'POST', 'OPTIONS'],
     }),
   );
 
+  // 顺序要点：通用限流在 body 解析**之前**。
+  // 若先 express.json 再限流，攻击者可持续发送大 body 消耗解析资源，直到被拦下为止。
+  app.use(generalRateLimit);
   app.use(express.json({ limit: '64kb' }));
   app.use(cookieParser());
-  app.use(generalRateLimit);
 
   app.get('/', (_req, res) => {
     res.json({

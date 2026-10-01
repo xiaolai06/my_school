@@ -99,13 +99,6 @@ export function withTransaction<T>(fn: () => T): T {
   }
 }
 
-/** 便捷查询：返回多行。 */
-function queryAll<T>(sql: string, ...params: unknown[]): T[] {
-  return getDb()
-    .prepare(sql)
-    .all(...(params as never[])) as T[];
-}
-
 /** 便捷查询：返回首行或 undefined。 */
 export function queryOne<T>(sql: string, ...params: unknown[]): T | undefined {
   return getDb()
@@ -113,33 +106,36 @@ export function queryOne<T>(sql: string, ...params: unknown[]): T | undefined {
     .get(...(params as never[])) as T | undefined;
 }
 
-/** 便捷写入。 */
-export function execute(sql: string, ...params: unknown[]): void {
-  getDb()
+/** 便捷写入。返回受影响行数，供「条件更新 + 判断是否命中」的场景使用。 */
+export function execute(sql: string, ...params: unknown[]): number {
+  const result = getDb()
     .prepare(sql)
     .run(...(params as never[]));
+  return Number(result.changes);
 }
 
 /**
- * 清理已过期的验证码与 refresh token。
+ * 清理已过期的验证码与 refresh token，以及超期保留的审计日志。
  *
  * 属于纯 DB 维护职责，因此放在数据访问层而非业务 repository。
- * 建议由定时任务每日调用一次。
+ * 由 index.ts 的定时任务周期性调用（默认每小时一次）。
+ *
+ * 每项直接取 DELETE 的 changes 计数，不再额外跑一次 SELECT —— 后者是纯浪费的全表扫描。
  */
-export function purgeExpired(): { codes: number; refreshTokens: number } {
+export function purgeExpired(): { codes: number; refreshTokens: number; authEvents: number } {
   const timestamp = new Date().toISOString();
 
-  const codes = queryAll<{ id: string }>(
-    'SELECT id FROM verification_codes WHERE expires_at < ?',
-    timestamp,
-  ).length;
-  execute('DELETE FROM verification_codes WHERE expires_at < ?', timestamp);
+  // 两张表的 expires_at 均有索引，走的是索引范围删除
+  const codes = execute('DELETE FROM verification_codes WHERE expires_at < ?', timestamp);
+  const refreshTokens = execute('DELETE FROM refresh_tokens WHERE expires_at < ?', timestamp);
 
-  const refreshTokens = queryAll<{ id: string }>(
-    'SELECT id FROM refresh_tokens WHERE expires_at < ?',
-    timestamp,
-  ).length;
-  execute('DELETE FROM refresh_tokens WHERE expires_at < ?', timestamp);
+  // auth_events 只增不减，没有保留策略会无限膨胀；按天滚动删除。
+  // 用 datetime(?, ?) 在 SQL 侧算阈值，避免把本地时区带进比较。
+  const authEvents = execute(
+    `DELETE FROM auth_events
+      WHERE created_at < datetime('now', ?)`,
+    `-${Math.max(1, config.security.authEventRetentionDays)} days`,
+  );
 
-  return { codes, refreshTokens };
+  return { codes, refreshTokens, authEvents };
 }

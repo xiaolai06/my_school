@@ -57,6 +57,16 @@ function readBool(key: string, fallback: boolean): boolean {
   return ['1', 'true', 'yes', 'on'].includes(raw.trim().toLowerCase());
 }
 
+/** 枚举值校验：非法取值直接抛错，而不是默默回退到 fallback。 */
+function readEnum<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
+  const raw = process.env[key]?.trim();
+  if (!raw) return fallback;
+  if (!allowed.includes(raw as T)) {
+    throw new Error(`环境变量 ${key} 只能是 ${allowed.join(' / ')} 之一，当前值：${raw}`);
+  }
+  return raw as T;
+}
+
 function readList(key: string, fallback: string[]): string[] {
   const raw = process.env[key];
   if (!raw || raw.trim() === '') return fallback;
@@ -66,7 +76,7 @@ function readList(key: string, fallback: string[]): string[] {
     .filter(Boolean);
 }
 
-const nodeEnv = readString('NODE_ENV', 'development');
+const nodeEnv = readEnum('NODE_ENV', ['development', 'production', 'test'] as const, 'development');
 const isProduction = nodeEnv === 'production';
 
 const accessSecret = required('JWT_ACCESS_SECRET');
@@ -114,6 +124,30 @@ export const config = {
   ]),
 
   /**
+   * 反向代理层数。
+   *
+   * 默认 0（**不信任** X-Forwarded-For）：一旦信任，客户端就能自行伪造 XFF 头
+   * 冒充任意 IP，限流分桶与审计日志的 IP 字段随之全部失效。
+   * 只有在确实部署于 Nginx / 网关之后时才设为实际层数（通常为 1）。
+   */
+  trustProxyHops: readInt('TRUST_PROXY_HOPS', 0),
+
+  cookie: (() => {
+    const sameSite = readEnum('COOKIE_SAMESITE', ['lax', 'strict', 'none'] as const, 'lax');
+    // 开发环境走 http 无法设置 Secure；生产默认开启。
+    const secure = readBool('COOKIE_SECURE', isProduction);
+    // 浏览器硬性要求：SameSite=None 必须配 Secure，否则 cookie 会被直接丢弃。
+    if (sameSite === 'none' && !secure) {
+      throw new Error(
+        'COOKIE_SAMESITE=none 时必须同时设置 COOKIE_SECURE=true（浏览器会丢弃缺少 Secure 标记的 Cookie）。\n' +
+          '若只想在本机联调，请保持 SameSite=lax，并确保前端页面与 API 使用**同一主机名**' +
+          '（例如都用 localhost；localhost 与 127.0.0.1 属于不同的 site，Lax Cookie 不会被携带）。',
+      );
+    }
+    return { sameSite, secure } as const;
+  })(),
+
+  /**
    * 开发模式下把验证码打印到控制台，方便本地联调。
    * 生产环境强制关闭，必须接入真实邮件 / 短信网关。
    */
@@ -134,6 +168,22 @@ export const config = {
     authWindowMs: readInt('RATE_LIMIT_AUTH_WINDOW_MS', 5 * 60_000),
   },
 
+  /**
+   * refresh token 重放检测的宽容窗口（毫秒）。
+   *
+   * 轮换存在一个无法完全消除的竞态：同一用户开多个标签页时，多个标签页可能拿着
+   * **同一个** refresh cookie 同时到达，其中一个轮换成功，其余都会被判为“重放”。
+   * 若不加区分地当作攻击处理，这些用户会在毫无异常的情况下被全端踢下线
+   * （修复前之所以没暴露，是因为并发请求会静默双成功 —— 那本身就是漏洞）。
+   *
+   * 因此按 OAuth 2.0 BCP 的建议引入短宽容窗口：刚被轮换的令牌在窗口内被再次使用
+   * 时视为并发竞态，只拒绝当前请求，不吊销会话；超出窗口仍被使用才认定为凭证泄露。
+   *
+   * 窗口开得越大越难被利用，但对真重放的容忍度也越高；30 秒足够覆盖同一浏览器的
+   * 并发刷新，又远小于 refresh token 的 7 天寿命。
+   */
+  refreshReuseGraceMs: readInt('REFRESH_REUSE_GRACE_MS', 30_000),
+
   security: {
     /** 验证码长度与有效期。 */
     codeLength: 6,
@@ -141,6 +191,10 @@ export const config = {
     codeMaxAttempts: readInt('CODE_MAX_ATTEMPTS', 5),
     /** 同一账号重发验证码的最小间隔。 */
     codeResendCooldownMs: readInt('CODE_RESEND_COOLDOWN_MS', 60_000),
+    /** 过期数据清理任务的执行间隔。 */
+    purgeIntervalMs: readInt('PURGE_INTERVAL_MS', 60 * 60_000),
+    /** 审计日志保留天数，超过后由清理任务删除。 */
+    authEventRetentionDays: readInt('AUTH_EVENT_RETENTION_DAYS', 90),
   },
 } as const;
 

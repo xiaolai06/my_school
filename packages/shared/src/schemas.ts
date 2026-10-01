@@ -60,13 +60,18 @@ const WEAK_PASSWORDS = new Set([
 ]);
 
 /**
- * 密码：8-20 位，必须同时包含字母与数字。
- * 与注册页 placeholder「8-20 位，包含字母和数字」一致。
+ * 密码：8-64 位，必须同时包含字母与数字。
+ *
+ * 上限从 20 放宽到 64：20 位会挡住密码管理器生成的 32 位随机口令，
+ * 而随机长口令恰恰是最优解 —— 卡住它等于反向激励用户去构造“好记”的弱密码。
+ * 强度的真正来源是长度与不可预测性，不是字符集规则。
+ *
+ * 与注册页 placeholder「8-64 位，包含字母和数字」保持一致。
  */
 export const passwordSchema = z
   .string({ required_error: '请输入密码' })
   .min(8, '密码至少 8 位')
-  .max(20, '密码最多 20 位')
+  .max(64, '密码最多 64 位')
   .refine((value: string) => /[A-Za-z]/.test(value), { message: '密码需包含字母' })
   .refine((value: string) => /\d/.test(value), { message: '密码需包含数字' })
   .refine((value: string) => !WEAK_PASSWORDS.has(value.toLowerCase()), {

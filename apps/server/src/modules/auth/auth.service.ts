@@ -1,6 +1,6 @@
 import { createHash, randomInt, timingSafeEqual } from 'node:crypto';
 
-import type { ApiErrorCode, PublicUser, UserStatus } from '@orulink/shared';
+import type { ApiErrorCode, PublicUser } from '@orulink/shared';
 import type {
   LoginInput,
   RegisterInput,
@@ -65,21 +65,36 @@ export interface RegisterResult {
   tokens: IssuedTokens;
 }
 
+/** 唯一索引列名 → 请求字段名。 */
+const COLUMN_TO_FIELD: Record<repo.UniqueColumn, 'studentNo' | 'email' | 'phone'> = {
+  student_no: 'studentNo',
+  email: 'email',
+  phone: 'phone',
+};
+
+/**
+ * 把「哪几项冲突」翻译成字段级提示与错误码。
+ *
+ * 两个入口共用：预检查（findRegistrationConflicts）与并发场景下的唯一索引兜底。
+ * 只回传字段名，由错误码映射出对应文案，避免泄露「哪些账号存在」以外的信息。
+ */
+function conflictError(flags: { studentNo?: boolean; email?: boolean; phone?: boolean }): ApiError {
+  const fields: Record<string, string> = {};
+  if (flags.studentNo) fields.studentNo = '该学号已注册，请直接登录';
+  if (flags.email) fields.email = '该邮箱已被使用';
+  if (flags.phone) fields.phone = '该手机号已被使用';
+
+  // 学号唯一性优先级最高：它同时是校园身份的唯一凭证
+  let code: ApiErrorCode = 'PHONE_TAKEN';
+  if (flags.studentNo) code = 'STUDENT_NO_TAKEN';
+  else if (flags.email) code = 'EMAIL_TAKEN';
+
+  return new ApiError(code, { fields });
+}
+
 export async function register(input: RegisterInput, ctx: RequestContext): Promise<RegisterResult> {
   const conflicts = repo.findRegistrationConflicts(input);
-  const { studentNo: dupStudentNo, email: dupEmail, phone: dupPhone } = conflicts;
-  if (dupStudentNo || dupEmail || dupPhone) {
-    // 只回传字段名，由错误码映射出对应文案，避免泄露「哪些账号存在」以外的信息
-    const fields: Record<string, string> = {};
-    if (dupStudentNo) fields.studentNo = '该学号已注册，请直接登录';
-    if (dupEmail) fields.email = '该邮箱已被使用';
-    if (dupPhone) fields.phone = '该手机号已被使用';
-
-    // 学号唯一性优先级最高：它同时是校园身份的唯一凭证
-    let code: ApiErrorCode = 'PHONE_TAKEN';
-    if (dupStudentNo) code = 'STUDENT_NO_TAKEN';
-    else if (dupEmail) code = 'EMAIL_TAKEN';
-
+  if (conflicts.studentNo || conflicts.email || conflicts.phone) {
     repo.recordAuthEvent({
       userId: null,
       event: 'register',
@@ -87,19 +102,40 @@ export async function register(input: RegisterInput, ctx: RequestContext): Promi
       outcome: 'failure',
       ipAddress: ctx.ipAddress,
       userAgent: ctx.userAgent,
-      detail: JSON.stringify(Object.keys(fields)),
+      detail: JSON.stringify(Object.keys(conflicts)),
     });
-    throw new ApiError(code, { fields });
+    throw conflictError(conflicts);
   }
 
   const passwordHash = await hashPassword(input.password);
-  const user = repo.insertUser({
-    name: input.name,
-    studentNo: input.studentNo,
-    email: input.email,
-    phone: input.phone,
-    passwordHash,
-  });
+
+  let user: UserRow;
+  try {
+    user = repo.insertUser({
+      name: input.name,
+      studentNo: input.studentNo,
+      email: input.email,
+      phone: input.phone,
+      passwordHash,
+    });
+  } catch (error) {
+    // 预检查与插入之间存在 TOCTOU 窗口，并发注册同一学号时靠唯一索引兜底。
+    // 不翻译的话，原始 SQLite 错误会被全局处理器兜成 500，
+    // 而正确的语义是 409 / xxx_TAKEN。
+    if (error instanceof repo.UniqueConstraintError) {
+      repo.recordAuthEvent({
+        userId: null,
+        event: 'register',
+        identifier: input.studentNo,
+        outcome: 'failure',
+        ipAddress: ctx.ipAddress,
+        userAgent: ctx.userAgent,
+        detail: `unique:${error.column}`,
+      });
+      throw conflictError({ [COLUMN_TO_FIELD[error.column]]: true });
+    }
+    throw error;
+  }
 
   const tokens = issueTokens({ id: user.id, studentNo: user.student_no, email: user.email });
   persistRefreshToken(tokens, user.id, ctx);
@@ -204,7 +240,7 @@ export function refresh(refreshToken: string, ctx: RequestContext): RefreshResul
   const payload = verifyRefreshToken(refreshToken);
 
   const stored = repo.findRefreshTokenByJti(payload.jti);
-  if (!stored || stored.revoked_at !== null) {
+  if (!stored || stored.user_id !== payload.sub) {
     throw new ApiError('TOKEN_INVALID', { message: '登录凭证已失效，请重新登录' });
   }
   if (new Date(stored.expires_at).getTime() <= Date.now()) {
@@ -221,9 +257,51 @@ export function refresh(refreshToken: string, ctx: RequestContext): RefreshResul
   assertActive(user);
 
   const tokens = issueTokens({ id: user.id, studentNo: user.student_no, email: user.email });
-  // 轮换：旧令牌立即作废，泄露的旧令牌无法重放
-  repo.rotateRefreshToken(payload.jti, tokens.refreshJti);
-  persistRefreshToken(tokens, user.id, ctx);
+
+  // 轮换：旧令牌立即作废，泄露的旧令牌无法重放。
+  // 撤销与新令牌落库在同一事务内完成，并发请求中只有一个能拿到 'rotated'。
+  // 关键的竞态收敛发生在 repository 层，这里不再做“读—判断—写”三步。
+  const outcome = repo.rotateRefreshToken({
+    userId: user.id,
+    oldJti: payload.jti,
+    newJti: tokens.refreshJti,
+    newToken: tokens.refreshToken,
+    expiresAt: new Date(tokens.refreshExpiresAt),
+    userAgent: ctx.userAgent,
+    ipAddress: ctx.ipAddress,
+  });
+
+  if (outcome === 'missing') {
+    throw new ApiError('TOKEN_INVALID', { message: '登录凭证已失效，请重新登录' });
+  }
+
+  if (outcome === 'raced') {
+    // 同浏览器多标签页并发刷新，属于正常竞态。
+    // 只拒绝本请求（该标签页会退回登录/静默重试），**不吊销**用户其他会话。
+    logger.debug('refresh 并发竞态（宽容窗口内），已拒绝本次请求', {
+      userId: user.id,
+      ip: ctx.ipAddress,
+    });
+    throw new ApiError('TOKEN_INVALID', { message: '登录凭证已刷新，请重试' });
+  }
+
+  if (outcome === 'replayed') {
+    // 老令牌被使用两次 → 视为凭证已泄露，repository 已吊销该用户全部会话
+    logger.warn('检测到 refresh token 重放，已吊销该用户全部会话', {
+      userId: user.id,
+      ip: ctx.ipAddress,
+    });
+    repo.recordAuthEvent({
+      userId: user.id,
+      event: 'refresh',
+      identifier: user.student_no,
+      outcome: 'failure',
+      ipAddress: ctx.ipAddress,
+      userAgent: ctx.userAgent,
+      detail: 'refresh token 重放，已吊销全部会话',
+    });
+    throw new ApiError('TOKEN_INVALID', { message: '检测到登录凭证异常，请重新登录' });
+  }
 
   repo.recordAuthEvent({
     userId: user.id,
@@ -365,9 +443,17 @@ export async function resetPassword(
   }
 
   const passwordHash = await hashPassword(input.password);
-  // 改密后吊销该用户全部 refresh token，强制所有设备重新登录
-  repo.updatePassword(user.id, passwordHash, true);
-  repo.consumeVerificationCode(record.id);
+
+  // 消费验证码 + 改密 + 吊销全部存量会话，在同一事务内完成。
+  // 并发提交同一个验证码时，后到者拿到 false 并失败，不会出现
+  // 「码已消费但密码没改」或「密码已改但码还能再用」的中间态。
+  //
+  // 顺序上必须先 applyPasswordReset 再签发新令牌：前者会吊销该用户所有
+  // 未撤销的会话，反过来会把刚写入的新令牌一并吊销。
+  if (!repo.applyPasswordReset({ userId: user.id, passwordHash, codeId: record.id })) {
+    recordFailure(ctx, 'reset_password', input.identifier, '验证码已被并发消费', user.id);
+    throw new ApiError('CODE_INVALID', { message: '验证码已被使用，请重新获取' });
+  }
 
   repo.recordAuthEvent({
     userId: user.id,

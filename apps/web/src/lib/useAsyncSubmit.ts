@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { ApiRequestError } from './http.js';
 
@@ -31,8 +31,17 @@ export function useAsyncSubmit<TInput>(
   action: (input: TInput) => Promise<void>,
 ): UseAsyncSubmit<TInput> {
   const [state, setState] = useState<SubmitState>(IDLE);
-  // 防止组件卸载后 setState 造成的内存泄漏与警告
+  // 防止组件卸载后 setState 造成的内存泄漏与警告。
+  // 必须真的有 cleanup 把 alive 置为 false —— 之前这里只有 ref 初始化，
+  // 全文没有任何 useEffect，守卫形同虚设，提交中跳转路由照样会 setState。
   const alive = useRef(true);
+
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
 
   const submit = useCallback(
     async (input: TInput) => {

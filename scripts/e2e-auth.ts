@@ -4,6 +4,13 @@
  * 直接打真实 HTTP 接口，覆盖完整业务链路：
  *   健康检查 → 注册 → 重复注册 → 登录 → 错误密码 → /me → 刷新令牌
  *   → 找回密码发码 → 验证码重置 → 新密码登录 → 登出 → 旧令牌失效
+ *   → 安全不变量（XFF 伪造、rememberMe Cookie、并发刷新轮换）
+ *
+ * ⚠ 对被测服务的配置要求：
+ *   本脚本自身会跑百来个请求，其中还包含两项**故意触发限流**的用例。
+ *   因此被测服务的 RATE_LIMIT_MAX 必须开得足够大（建议 ≥ 200），
+ *   否则通用限流会在流程中途触发，导致后半段用例报 429 而失败。
+ *   登录/发码等专用限流不受影响，它们有独立的分桶。
  *
  * 用法: npx tsx scripts/e2e-auth.ts
  */
@@ -406,6 +413,105 @@ await check('非法 JSON 返回 400 而非 500', async () => {
   });
   assert.equal(res.status, 400);
   assert.equal(res.body.error.code, 'VALIDATION_FAILED');
+});
+
+// ── 安全不变量回归 ──────────────────────────────────────────────────
+// 以下每一项都对应一个真实缺陷，修复前均会失败。保留在此以防回归。
+
+console.log('\n⑨ 安全不变量');
+
+await check('rememberMe 偏好 Cookie 随会话下发', async () => {
+  const on = new CookieJar();
+  const off = new CookieJar();
+  // 注意用 newPassword：第⑥节已把主账号的密码改掉了。
+  const payload = (rememberMe: boolean) =>
+    JSON.stringify({ identifier: studentNo, password: newPassword, rememberMe });
+
+  const a = await call('/api/auth/login', { method: 'POST', jar: on, body: payload(true) });
+  const b = await call('/api/auth/login', { method: 'POST', jar: off, body: payload(false) });
+  assert.equal(a.status, 200, `登录失败：${JSON.stringify(a.body)}`);
+  assert.equal(b.status, 200, `登录失败：${JSON.stringify(b.body)}`);
+
+  // 曾经只有读取方而没有写入方，导致勾选「记住我」在 access token
+  // 过期后的静默刷新中静默失效。
+  assert.equal(on.get('orulink_remember'), '1', '勾选时应下发 orulink_remember=1');
+  assert.equal(off.get('orulink_remember'), '0', '未勾选时应下发 orulink_remember=0');
+});
+
+await check('并发刷新同一令牌时仅一个请求能轮换', async () => {
+  // 注册一个独立账号，避免与其他用例的会话互相影响。
+  const no2 = `2025${stamp}`;
+  const jar2 = new CookieJar();
+  createdAccounts.push(no2);
+
+  const reg = await call('/api/auth/register', {
+    method: 'POST',
+    jar: jar2,
+    body: JSON.stringify({
+      name: '并发测试',
+      studentNo: no2,
+      email: `${no2}@qq.com`,
+      phone: `137${stamp}00`,
+      password: password,
+      agreedToTerms: true,
+    }),
+  });
+  assert.equal(reg.status, 200, `注册失败：${JSON.stringify(reg.body)}`);
+
+  const rt = jar2.get('orulink_rt');
+  assert.ok(rt, '未取得 refresh token');
+
+  // 服务端对 refresh token 轮换，重放检测必须在事务内收敛。
+  // 修复前是「先 SELECT 再 UPDATE」，8 个并发会全部轮换成功。
+  const results = await Promise.all(
+    Array.from({ length: 8 }, () =>
+      call('/api/auth/refresh', {
+        method: 'POST',
+        headers: { Cookie: `orulink_rt=${rt}` },
+      }),
+    ),
+  );
+  const winners = results.filter((r) => r.status === 200);
+  assert.equal(
+    winners.length,
+    1,
+    `期望恰好 1 个请求轮换成功，实际 ${winners.length}（状态码：${results.map((r) => r.status).join(',')}）`,
+  );
+
+  // 宽容窗口（REFRESH_REUSE_GRACE_MS）内，并发失败不应牵连用户其他会话。
+  // 多标签页同时拿同一个 refresh cookie 刷新必然有一方「输」，
+  // 若当作攻击处理，用户会在毫无异常的情况下被全端踢下线。
+  const accessToken = winners[0]?.body?.data?.accessToken;
+  assert.ok(accessToken, '胜出请求未返回 access token');
+  const me = await call('/api/auth/me', { headers: { Authorization: `Bearer ${accessToken}` } });
+  assert.equal(me.status, 200, `并发刷新后胜出者的会话应仍然有效，实际 ${me.status}`);
+});
+
+// 本用例故意把请求量打到登录限流阈值以上，放在最后以免影响前面的用例。
+await check('伪造 X-Forwarded-For 不能绕过限流', async () => {
+  // 用一个专属的 identifier，使分桶键不与其他用例相互干扰。
+  // 曾经的实现取 XFF 最左一项（客户端可控）作为分桶键，
+  // 于是每个伪造值都会落进一个新桶，限流形同虚设。
+  //
+  // 请求数从被测服务的登录配额推导：多发 5 个确保越过阈值。
+  const authMax = Number(process.env.RATE_LIMIT_AUTH_MAX ?? 10);
+  const identifier = `xffprobe-${stamp}`;
+  const attempts = Math.max(12, authMax + 5);
+
+  const statuses = await Promise.all(
+    Array.from({ length: attempts }, (_, i) =>
+      call('/api/auth/login', {
+        method: 'POST',
+        headers: { 'X-Forwarded-For': `10.0.0.${i + 1}` },
+        body: JSON.stringify({ identifier, password: 'WrongPass123', rememberMe: false }),
+      }).then((r) => r.status),
+    ),
+  );
+  const limited = statuses.filter((s) => s === 429).length;
+  assert.ok(
+    limited > 0,
+    `${attempts} 次携带不同伪造 XFF 的登录全部未被限流（状态码：${statuses.join(',')}）`,
+  );
 });
 
 console.log(`\n${'─'.repeat(46)}`);

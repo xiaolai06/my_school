@@ -27,12 +27,17 @@ function sweep(now: number): void {
 
 let lastSweep = 0;
 
-/** 取客户端 IP。生产环境若在 Nginx / 负载均衡后，需信任 X-Forwarded-For 的第一跳。 */
+/**
+ * 取客户端 IP 作为分桶键。
+ *
+ * 这里**只信 req.ip**：Express 会依据 app.set('trust proxy', …) 决定是否采信
+ * X-Forwarded-For，默认不采信（见 env.ts 的 TRUST_PROXY_HOPS）。
+ *
+ * 曾经的实现是自己读 x-forwarded-for 并取最左一项 —— 那一项恰恰是客户端可以
+ * 随意伪造的（`X-Forwarded-For: <随机串>`），攻击者每次换一个值即可让所有
+ * 限流分桶全部失效。刻意不保留任何“兼容旧写法”的回退路径。
+ */
 function clientKey(req: Request): string {
-  const forwarded = req.headers['x-forwarded-for'];
-  if (typeof forwarded === 'string' && forwarded.length > 0) {
-    return forwarded.split(',')[0]?.trim() ?? 'unknown';
-  }
   return req.ip ?? req.socket.remoteAddress ?? 'unknown';
 }
 

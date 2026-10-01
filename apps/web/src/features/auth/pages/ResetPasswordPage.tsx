@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
 import { resetPasswordSchema, toFieldErrors } from '@orulink/shared';
@@ -48,6 +48,15 @@ export function ResetPasswordPage() {
         return prev - 1;
       });
     }, 1000);
+  }, []);
+
+  // 卸载时必须停掉倒计时。
+  // interval 只在 startCooldown 内部被清理，而 startCooldown 不会在离开页面时再跑一次，
+  // 于是倒计时期间离开页面，它会一直每秒 setCooldown 直到归零。
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) window.clearInterval(timerRef.current);
+    };
   }, []);
 
   const clientErrors = useFormValidation({
@@ -198,7 +207,7 @@ export function ResetPasswordPage() {
           name="password"
           autoComplete="new-password"
           placeholder="请输入新密码"
-          hint="8-20 位，需同时包含字母和数字"
+          hint="8-64 位，需同时包含字母和数字"
           icon={<IconLock size={18} />}
           value={values.password}
           error={errorOf('password')}

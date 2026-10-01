@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import type { CodePurpose, UserStatus } from '@orulink/shared';
 
 import { execute, queryOne, withTransaction } from '../../db/index.js';
+import { config } from '../../env.js';
 import { hashRefreshToken } from '../../lib/jwt.js';
 
 /** 数据库行 → 领域对象。node:sqlite 返回 null-prototype 对象，需显式转换。 */
@@ -103,6 +104,40 @@ export function findRegistrationConflicts(input: {
   };
 }
 
+/** users 表上受唯一索引保护的列名。 */
+export type UniqueColumn = 'student_no' | 'email' | 'phone';
+
+/**
+ * 唯一约束冲突。
+ *
+ * 预先的 `findRegistrationConflicts` 只是为了给出友好提示，并发注册时仍会
+ * 被唯一索引拦下。此时 SQLite 抛出的原始错误会一路冒到全局错误处理器变成
+ * 500 —— 语义上应该是 409 / xxx_TAKEN。
+ *
+ * repository 层不抛 ApiError（那是上层的关注点），只把「哪一列冲突」这个事实
+ * 结构化地抛出来，由 service 翻译成对应的错误码。
+ */
+export class UniqueConstraintError extends Error {
+  override readonly name = 'UniqueConstraintError';
+
+  constructor(readonly column: UniqueColumn) {
+    super(`唯一约束冲突：${column}`);
+  }
+}
+
+/** node:sqlite 的报错形如 `UNIQUE constraint failed: users.student_no`。 */
+const UNIQUE_PATTERN = /UNIQUE constraint failed: users\.(\w+)/;
+
+function asUniqueConstraintError(error: unknown): UniqueConstraintError | null {
+  const message = error instanceof Error ? error.message : String(error);
+  const match = UNIQUE_PATTERN.exec(message);
+  const column = match?.[1];
+  if (!column || (column !== 'student_no' && column !== 'email' && column !== 'phone')) {
+    return null;
+  }
+  return new UniqueConstraintError(column);
+}
+
 export function insertUser(input: {
   name: string;
   studentNo: string;
@@ -112,44 +147,34 @@ export function insertUser(input: {
 }): UserRow {
   const id = newId();
   const timestamp = nowIso();
-  execute(
-    `INSERT INTO users
-       (id, name, student_no, email, phone, password_hash,
-        status, email_verified, password_changed_at, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, 'active', 0, ?, ?, ?)`,
-    id,
-    input.name,
-    input.studentNo.toLowerCase(),
-    input.email.toLowerCase(),
-    input.phone,
-    input.passwordHash,
-    timestamp,
-    timestamp,
-    timestamp,
-  );
+  try {
+    execute(
+      `INSERT INTO users
+         (id, name, student_no, email, phone, password_hash,
+          status, email_verified, password_changed_at, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, 'active', 0, ?, ?, ?)`,
+      id,
+      input.name,
+      input.studentNo.toLowerCase(),
+      input.email.toLowerCase(),
+      input.phone,
+      input.passwordHash,
+      timestamp,
+      timestamp,
+      timestamp,
+    );
+  } catch (error) {
+    const conflict = asUniqueConstraintError(error);
+    if (conflict) throw conflict;
+    throw error;
+  }
   const created = findUserById(id);
   if (!created) throw new Error('用户创建后无法读回');
   return created;
 }
 
-export function updatePassword(
-  userId: string,
-  passwordHash: string,
-  revokeAllRefreshTokens: boolean,
-): void {
-  withTransaction(() => {
-    const timestamp = nowIso();
-    execute('UPDATE users SET password_hash = ?, password_changed_at = ?, updated_at = ? WHERE id = ?', passwordHash, timestamp, timestamp, userId);
-    if (revokeAllRefreshTokens) {
-      // 改密后吊销该用户全部存量 refresh token，强制重新登录
-      execute(
-        'UPDATE refresh_tokens SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL',
-        timestamp,
-        userId,
-      );
-    }
-  });
-}
+// 改密不再单独提供 updatePassword：它的唯一用途是“改密 + 吊销全部会话”，
+// 这个组合必须与验证码消费同处一个事务，已统一到下方的 applyPasswordReset。
 
 // ── 验证码 ──────────────────────────────────────────────────────────
 
@@ -216,10 +241,20 @@ export function consumeVerificationCode(id: string): void {
   execute('UPDATE verification_codes SET consumed_at = ? WHERE id = ?', nowIso(), id);
 }
 
+/**
+ * 递增尝试次数并返回递增后的值。
+ *
+ * 用 `UPDATE ... RETURNING` 单语句完成：先 UPDATE 再 SELECT 的写法在并发下会互相
+ * 读到对方的旧值，使 attempts 被低估，进而绕过 codeMaxAttempts 的爆破限制。
+ * RETURNING 由同一条语句返回写入后的新值，不存在这个窗口。
+ */
 export function incrementCodeAttempts(id: string): number {
-  execute('UPDATE verification_codes SET attempts = attempts + 1 WHERE id = ?', id);
-  return queryOne<{ attempts: number }>('SELECT attempts FROM verification_codes WHERE id = ?', id)
-    ?.attempts ?? 0;
+  return (
+    queryOne<{ attempts: number }>(
+      'UPDATE verification_codes SET attempts = attempts + 1 WHERE id = ? RETURNING attempts',
+      id,
+    )?.attempts ?? 0
+  );
 }
 
 // ── Refresh token ───────────────────────────────────────────────────
@@ -251,16 +286,86 @@ export function findRefreshTokenByJti(jti: string): RefreshTokenRow | undefined 
   return queryOne<RefreshTokenRow>('SELECT * FROM refresh_tokens WHERE jti = ?', jti);
 }
 
-/** 轮换：把旧令牌标记为已撤销，并记录后继令牌 jti。 */
-export function rotateRefreshToken(oldJti: string, newJti: string): void {
-  withTransaction(() => {
+/** 轮换结果。 */
+export type RotateOutcome = 'rotated' | 'missing' | 'raced' | 'replayed';
+
+/**
+ * 原子地轮换 refresh token，并在同一事务内落库新令牌。
+ *
+ * 关键在于 UPDATE 的 `AND revoked_at IS NULL` 条件与对 changes 的判断：
+ *   - changes === 1 → 本次调用赢得了竞态，旧令牌确实有效
+ *   - changes === 0 → 旧令牌已被撤销/替换，即**重放**
+ *
+ * 之前是「先 SELECT 判断 revoked_at → 再 UPDATE」，两个并发请求可以同时通过
+ * SELECT 的检查并各自签发一对新令牌，老令牌被用两次却毫无察觉 —— 这正是
+ * 轮换机制要防的攻击。现在后到者会命中 `replayed` 分支。
+ *
+ * 检测到重放时，标准做法是视为凭证已泄露，吊销该用户**全部** refresh token，
+ * 强迫所有设备重新登录。注意用 `replaced_by` 区分「重放」与「正常登出/改密吊销」——
+ * 后者的 replaced_by 为 NULL，不应触发全量吊销。
+ */
+export function rotateRefreshToken(input: {
+  userId: string;
+  oldJti: string;
+  newJti: string;
+  newToken: string;
+  expiresAt: Date;
+  userAgent: string | null;
+  ipAddress: string | null;
+}): RotateOutcome {
+  return withTransaction(() => {
     const timestamp = nowIso();
-    execute(
-      'UPDATE refresh_tokens SET revoked_at = ?, replaced_by = ? WHERE jti = ?',
+
+    const claimed = execute(
+      `UPDATE refresh_tokens
+          SET revoked_at = ?, replaced_by = ?
+        WHERE jti = ? AND user_id = ? AND revoked_at IS NULL`,
       timestamp,
-      newJti,
-      oldJti,
+      input.newJti,
+      input.oldJti,
+      input.userId,
     );
+
+    if (claimed === 0) {
+      // 没抢到。区分四种情况：
+      //   不存在                → missing
+      //   已撤销但无后继令牌      → 登出 / 改密所致，属正常失效，**不能**当重放
+      //   刚轮换过（宽容窗口内）  → 多标签页并发刷新，raced：不吊销任何会话
+      //   窗口外仍被使用          → 真的凭证泄露，replayed
+      const existing = queryOne<{ user_id: string; replaced_by: string | null; revoked_at: string | null }>(
+        'SELECT user_id, replaced_by, revoked_at FROM refresh_tokens WHERE jti = ?',
+        input.oldJti,
+      );
+      if (!existing || existing.replaced_by === null) return 'missing';
+
+      const revokedAt = existing.revoked_at ? new Date(existing.revoked_at).getTime() : 0;
+      if (Date.now() - revokedAt < config.refreshReuseGraceMs) {
+        // 同一浏览器多个标签页同时拿同一个 refresh cookie 刷新，必然有一方“输”。
+        // 这不是攻击：只拒绝本请求，不牵连用户其他设备。
+        return 'raced';
+      }
+
+      // 凭证泄露：吊销该用户全部存量会话，强迫所有设备重新登录
+      revokeAllRefreshTokens(existing.user_id);
+      return 'replayed';
+    }
+
+    // 新旧令牌在同一事务内落库：避免“旧令牌已撤销但新令牌没写入”导致用户被踢下线
+    execute(
+      `INSERT INTO refresh_tokens
+         (id, user_id, jti, token_hash, expires_at, user_agent, ip_address, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      newId(),
+      input.userId,
+      input.newJti,
+      hashRefreshToken(input.newToken),
+      input.expiresAt.toISOString(),
+      input.userAgent,
+      input.ipAddress,
+      timestamp,
+    );
+
+    return 'rotated';
   });
 }
 
@@ -270,6 +375,54 @@ export function revokeRefreshToken(jti: string): void {
     nowIso(),
     jti,
   );
+}
+
+/** 吊销某用户全部存量 refresh token（改密、检测到重放时使用）。 */
+export function revokeAllRefreshTokens(userId: string): number {
+  return execute(
+    'UPDATE refresh_tokens SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL',
+    nowIso(),
+    userId,
+  );
+}
+
+/**
+ * 应用重置密码：消费验证码 + 改密 + 吊销全部存量会话，全在一个事务内。
+ *
+ * 返回 false 表示验证码已被并发请求先行消费，本次应失败。
+ * 三步任一步失败则全部回滚，不会出现「码已消费但密码没改」的中间态。
+ */
+export function applyPasswordReset(input: {
+  userId: string;
+  passwordHash: string;
+  codeId: string;
+}): boolean {
+  return withTransaction(() => {
+    const timestamp = nowIso();
+
+    const consumed = execute(
+      'UPDATE verification_codes SET consumed_at = ? WHERE id = ? AND consumed_at IS NULL',
+      timestamp,
+      input.codeId,
+    );
+    if (consumed === 0) return false;
+
+    execute(
+      'UPDATE users SET password_hash = ?, password_changed_at = ?, updated_at = ? WHERE id = ?',
+      input.passwordHash,
+      timestamp,
+      timestamp,
+      input.userId,
+    );
+    // 改密后强制所有设备重新登录
+    execute(
+      'UPDATE refresh_tokens SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL',
+      timestamp,
+      input.userId,
+    );
+
+    return true;
+  });
 }
 
 // ── 审计日志 ────────────────────────────────────────────────────────

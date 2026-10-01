@@ -28,8 +28,13 @@ function shouldLog(level: Level): boolean {
 function emit(level: Level, message: string, context?: Record<string, unknown>): void {
   if (!shouldLog(level)) return;
 
+  // error 走 stderr，其余走 stdout。
+  // 多数采集器（systemd journal、k8s、CloudWatch）按 fd 分流，
+  // 把 error 混入 stdout 会让告警规则直接漏掉它。
+  const stream = level === 'error' ? process.stderr : process.stdout;
+
   if (config.isProduction) {
-    process.stdout.write(
+    stream.write(
       `${JSON.stringify({
         ts: new Date().toISOString(),
         level,
@@ -42,7 +47,7 @@ function emit(level: Level, message: string, context?: Record<string, unknown>):
 
   const tail = context && Object.keys(context).length > 0 ? ` ${JSON.stringify(context)}` : '';
   const stamp = new Date().toISOString().slice(11, 23);
-  process.stdout.write(
+  stream.write(
     `${COLORS[level]}${stamp} ${level.toUpperCase().padEnd(5)}${RESET} ${message}${tail}\n`,
   );
 }

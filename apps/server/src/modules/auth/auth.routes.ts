@@ -27,10 +27,25 @@ import * as repo from './auth.repository.js';
 /** refresh token 的 httpOnly Cookie 名。 */
 const REFRESH_COOKIE = 'orulink_rt';
 
+/**
+ * 「记住我」偏好 Cookie 名。
+ *
+ * 必须是非 httpOnly：前端需要在刷新页后知道上次的偏好，而 refresh token 本身
+ * 无论如何都不进 JS 上下文。存的只是一个偏好标志，不是凭证。
+ */
+const REMEMBER_COOKIE = 'orulink_remember';
+
 const REFRESH_COOKIE_OPTIONS = {
   httpOnly: true,
-  sameSite: 'lax',
-  secure: config.isProduction,
+  sameSite: config.cookie.sameSite,
+  secure: config.cookie.secure,
+  path: '/api/auth',
+} as const;
+
+const REMEMBER_COOKIE_OPTIONS = {
+  httpOnly: false,
+  sameSite: config.cookie.sameSite,
+  secure: config.cookie.secure,
   path: '/api/auth',
 } as const;
 
@@ -52,9 +67,16 @@ function respondWithSession(
   payload: unknown,
 ): void {
   // 勾选「记住我」才下发长生命周期 Cookie；否则用会话 Cookie（进程退出即失效）
+  const maxAge = rememberMe ? tokens.refreshExpiresAt - Date.now() : undefined;
   res.cookie(REFRESH_COOKIE, tokens.refreshToken, {
     ...REFRESH_COOKIE_OPTIONS,
-    ...(rememberMe ? { maxAge: tokens.refreshExpiresAt - Date.now() } : {}),
+    ...(maxAge !== undefined ? { maxAge } : {}),
+  });
+  // 偏好标志与 refresh token 同生共死，否则刷新时无处读取 rememberMe，
+  // 用户勾选的「记住我」会在 access token 过期后的静默刷新中静默失效。
+  res.cookie(REMEMBER_COOKIE, rememberMe ? '1' : '0', {
+    ...REMEMBER_COOKIE_OPTIONS,
+    ...(maxAge !== undefined ? { maxAge } : {}),
   });
   res.json(
     ok({
@@ -132,6 +154,7 @@ export function createAuthRouter(): Router {
     asyncHandler(async (req, res) => {
       service.logout(readRefreshCookie(req), contextOf(req));
       res.clearCookie(REFRESH_COOKIE, REFRESH_COOKIE_OPTIONS);
+      res.clearCookie(REMEMBER_COOKIE, REMEMBER_COOKIE_OPTIONS);
       res.json(ok({ loggedOut: true }));
     }),
   );
@@ -185,9 +208,11 @@ function readRefreshCookie(req: Request): string | undefined {
 
 /**
  * 刷新时沿用原会话属性。
- * 读一个非 httpOnly 的偏好 Cookie，仅用于决定 refresh token 的存活期。
+ *
+ * 读一个非 httpOnly 的偏好 Cookie（由 respondWithSession 写入），
+ * 仅用于决定 refresh token 的存活期。
  */
 function readRememberMe(req: Request): boolean {
   const cookies = (req as Request & { cookies?: Record<string, string> }).cookies ?? {};
-  return cookies.orulink_remember === '1';
+  return cookies[REMEMBER_COOKIE] === '1';
 }

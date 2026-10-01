@@ -1,15 +1,11 @@
-import type { LoginInput, PublicUser, RegisterInput, ResetPasswordInput, SendResetCodeInput, TokenPair } from '@orulink/shared';
+import type { LoginInput, PublicUser, RegisterInput, ResetPasswordInput, SendResetCodeInput } from '@orulink/shared';
 
-import { apiRequest } from '@/lib/http';
+import { apiRequest, refreshSession, type RefreshedSession } from '@/lib/http';
 
 // ── 端点 ────────────────────────────────────────────────────────────
 
-export interface SessionResult extends TokenPair {
-  user: PublicUser;
-}
-
-// StrictMode may mount the session effect twice; share the refresh/rotation request.
-let restoring: Promise<SessionResult> | null = null;
+/** 登录 / 注册 / 刷新后返回的会话。形状与 http.ts 的刷新结果一致。 */
+export type SessionResult = RefreshedSession;
 
 export const authApi = {
   register(input: RegisterInput): Promise<SessionResult> {
@@ -21,11 +17,14 @@ export const authApi = {
     return apiRequest<SessionResult>('/api/auth/login', { method: 'POST', body: input });
   },
 
-  /** 用 httpOnly cookie 里的 refresh token 换一份新的会话。 */
+  /**
+   * 用 httpOnly cookie 里的 refresh token 换一份新的会话。
+   *
+   * 直接复用 http.ts 的 refreshSession —— 并发去重逻辑全仓只此一份。
+   * StrictMode 会把会话恢复的 effect 跑两遍，两次调用会命中同一个 in-flight Promise。
+   */
   refresh(): Promise<SessionResult> {
-    restoring ??= apiRequest<SessionResult>('/api/auth/refresh', { method: 'POST', skipAuthRetry: true })
-      .finally(() => { restoring = null; });
-    return restoring;
+    return refreshSession();
   },
 
   logout(): Promise<{ loggedOut: boolean }> {

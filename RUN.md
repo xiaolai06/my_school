@@ -119,6 +119,17 @@ npm run preview -w @orulink/web
 
 仓库原有测试命令保留：`npm test`、`npm run test:contract`、`npm run test:e2e`、`npm run test:render`；后两项分别需要后端、前端运行。本次未执行这些测试；不要把历史通过数量视作本次结果。
 
+### 6.1 运行 e2e 前必须调高通用限流
+
+`npm run test:e2e`（`scripts/e2e-auth.ts`）会发出百来个请求，其中还包含两项**故意触发限流**的用例。因此被测后端的 `.env` 需将通用限流阈值开大，否则流程中途就会报 429：
+
+```dotenv
+RATE_LIMIT_MAX=100000
+RATE_LIMIT_AUTH_MAX=10      # 登录专用配额；e2e 会按此值推导探测次数
+```
+
+登录 / 发码等专用限流有独立分桶，不受影响。调高 `RATE_LIMIT_MAX` 仅用于本机测试，生产环境应保留较小值。
+
 ## 7. 常见问题
 
 ### 素材同步失败 / 图片 404

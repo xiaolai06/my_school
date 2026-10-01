@@ -75,7 +75,7 @@
 | `studentNo` | string | 8–12 位纯数字 |
 | `email` | string | 合法邮箱（**不限制域名**，gmail/qq/163 均可） |
 | `phone` | string | 11 位中国大陆手机号 |
-| `password` | string | 8–20 位，须同时含字母与数字，且非弱口令 |
+| `password` | string | 8–64 位，须同时含字母与数字，且非弱口令 |
 | `agreedToTerms` | true | 必须为 `true` |
 
 **成功响应 200**
