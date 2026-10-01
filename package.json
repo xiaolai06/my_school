@@ -1,0 +1,36 @@
+{
+  "name": "orulink",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ORULINK 校园智能伙伴 —— Web、业务后端与本机机器人开发工程",
+  "type": "module",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/web",
+    "apps/server"
+  ],
+  "scripts": {
+    "assets": "node scripts/sync-ui-assets.mjs",
+    "assets:legacy": "python scripts/prepare-assets.py",
+    "dev": "npm-run-all --parallel dev:server dev:web",
+    "dev:server": "npm run dev -w @orulink/server",
+    "dev:web": "npm run dev -w @orulink/web",
+    "build": "npm run build -w @orulink/shared && npm run build -w @orulink/server && npm run build -w @orulink/web",
+    "typecheck": "npm run typecheck -w @orulink/shared && npm run typecheck -w @orulink/server && npm run typecheck -w @orulink/web && tsc -p scripts/tsconfig.json",
+    "test": "npm run test -w @orulink/server",
+    "test:contract": "tsx scripts/verify-shared.ts",
+    "test:e2e": "tsx scripts/e2e-auth.ts",
+    "test:render": "tsx scripts/smoke-render.ts",
+    "seed": "npm run seed -w @orulink/server",
+    "db:reset": "tsx scripts/reset-db.ts",
+    "start": "npm run start -w @orulink/server"
+  },
+  "devDependencies": {
+    "npm-run-all": "^4.1.5",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3"
+  }
+}

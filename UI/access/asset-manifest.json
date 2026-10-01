@@ -1,0 +1,686 @@
+{
+  "schemaVersion": "1.0",
+  "product": "ORULINK 校园智能伙伴",
+  "version": "1.1",
+  "generatedAt": "2026-10-02",
+  "generationMethod": "built-in image_gen",
+  "reviewedPages": {
+    "count": 14,
+    "originalSize": [
+      1672,
+      941
+    ],
+    "files": [
+      "01-工作台(2).png",
+      "02-课程与项目(2).png",
+      "03-待办与计划(1).png",
+      "04-校园日历(1).png",
+      "05-社团与组织(1).png",
+      "06-资料与成果(1).png",
+      "07-校园信息(1).png",
+      "08-生活账本(1).png",
+      "09-生活日记(1).png",
+      "10-AI助手(1).png",
+      "11-设备绑定(1).png",
+      "12-登录页(1).png",
+      "13-注册页(1).png",
+      "14-重置密码页(2).png"
+    ]
+  },
+  "coreAssetCount": 11,
+  "campusAssetCount": 4,
+  "robotAssetCount": 7,
+  "designPrinciple": "固定校园建筑语言和机器人型号；各场景独立设计构图、留白、细节密度、姿态和表情。",
+  "assets": [
+    {
+      "id": "app-header-campus",
+      "path": "campus/app-header-campus.webp",
+      "publicUrl": "/orulink/campus/app-header-campus.webp",
+      "role": "业务页顶部：远景、低细节、低对比，左标题留白，紧凑钟楼景观带",
+      "pages": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "width": 2172,
+      "height": 724,
+      "aspectRatio": 3.0,
+      "byteSize": 979506,
+      "sha256": "7591664920e3bedb5c602e1a51402b8bb9ab88c520aa252dbddd40438e5af29f",
+      "format": "image/webp",
+      "nativeSize": [
+        2172,
+        724
+      ],
+      "export": {
+        "lossless": true,
+        "resized": false,
+        "alphaBitExact": true
+      },
+      "transparent": false,
+      "fullyTransparentFraction": 0.0,
+      "objectFit": "cover",
+      "objectPosition": "50% 84%",
+      "bodyBoundsAlphaGreaterThan16": [
+        0,
+        0,
+        2172,
+        724
+      ],
+      "loading": "eager",
+      "requestedSuggestedSize": [
+        2400,
+        500
+      ],
+      "sizeNote": "保留生成原生像素；建议尺寸与实际尺寸不同，不拉伸、不冒充更高分辨率。",
+      "recommendedContainerRatio": "建议约9:1–11:1；更扁容器应增高或使用contain，以保留完整钟楼景观带。",
+      "skylineSafeBandApproximatePx": [
+        448,
+        641
+      ],
+      "mobileObjectPosition": "35% 75%"
+    },
+    {
+      "id": "sidebar-campus-footer",
+      "path": "campus/sidebar-campus-footer.webp",
+      "publicUrl": "/orulink/campus/sidebar-campus-footer.webp",
+      "role": "登录后侧栏底部：透明渐隐的浅淡校园装饰",
+      "pages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "width": 1536,
+      "height": 1024,
+      "aspectRatio": 1.5,
+      "byteSize": 818112,
+      "sha256": "98c9dfd7b91bca8ec452265b08b0ee4e50dd62922297ddf04da21d5866e10a36",
+      "format": "image/webp",
+      "nativeSize": [
+        1536,
+        1024
+      ],
+      "export": {
+        "lossless": true,
+        "resized": false,
+        "alphaBitExact": true
+      },
+      "transparent": true,
+      "fullyTransparentFraction": 0.679424,
+      "objectFit": "contain",
+      "objectPosition": "50% 100%",
+      "bodyBoundsAlphaGreaterThan16": [
+        11,
+        629,
+        1536,
+        1020
+      ],
+      "loading": "lazy",
+      "requestedSuggestedSize": [
+        600,
+        500
+      ],
+      "sizeNote": "保留生成原生像素；建议尺寸与实际尺寸不同，不拉伸、不冒充更高分辨率。"
+    },
+    {
+      "id": "dashboard-hero-campus",
+      "path": "campus/dashboard-hero-campus.webp",
+      "publicUrl": "/orulink/campus/dashboard-hero-campus.webp",
+      "role": "工作台Hero：开阔校园广场，左标题留白，中部机器人空间",
+      "pages": [
+        1
+      ],
+      "width": 2222,
+      "height": 708,
+      "aspectRatio": 3.138418,
+      "byteSize": 1512394,
+      "sha256": "73f0fe8ec759dcd677ba90ddd8138d00c02131f64f862986f662085fabd33dec",
+      "format": "image/webp",
+      "nativeSize": [
+        2222,
+        708
+      ],
+      "export": {
+        "lossless": true,
+        "resized": false,
+        "alphaBitExact": true
+      },
+      "transparent": false,
+      "fullyTransparentFraction": 0.0,
+      "objectFit": "cover",
+      "objectPosition": "50% 58%",
+      "bodyBoundsAlphaGreaterThan16": [
+        0,
+        0,
+        2222,
+        708
+      ],
+      "loading": "eager",
+      "requestedSuggestedSize": [
+        2200,
+        700
+      ],
+      "sizeNote": "保留生成原生像素；建议尺寸与实际尺寸不同，不拉伸、不冒充更高分辨率。"
+    },
+    {
+      "id": "auth-campus",
+      "path": "campus/auth-campus-calm.png",
+      "publicUrl": "/orulink/campus/auth-campus-calm.png",
+      "role": "认证页共用：远景校园、开阔天空与广场，标题和表单区域低细节留白",
+      "pages": [
+        12,
+        13,
+        14
+      ],
+      "width": 1672,
+      "height": 941,
+      "aspectRatio": 1.776833,
+      "byteSize": 1725187,
+      "sha256": "be54fa40ada2d4b732bb7a7e3d5e99ded03c43955f940caa51ae9b20ea140d8c",
+      "format": "image/png",
+      "nativeSize": [
+        1672,
+        941
+      ],
+      "export": {
+        "lossless": true,
+        "resized": false,
+        "alphaBitExact": true
+      },
+      "transparent": false,
+      "fullyTransparentFraction": 0.0,
+      "objectFit": "cover",
+      "objectPosition": "50% 50%",
+      "bodyBoundsAlphaGreaterThan16": [
+        0,
+        0,
+        1672,
+        941
+      ],
+      "loading": "eager",
+      "requestedSuggestedSize": [
+        2048,
+        1152
+      ],
+      "sizeNote": "使用内置 image_gen 生成的原生 PNG；没有裁切、缩放或重新压缩。旧版 auth-campus.webp 保留为原始参考。",
+      "objectPositionByLayout": {
+        "fullWidthLogin": "50% 50%",
+        "portraitMarketingPanel": "50% 50%"
+      }
+    },
+    {
+      "id": "robot-dashboard",
+      "path": "robot/robot-dashboard.webp",
+      "publicUrl": "/orulink/robot/robot-dashboard.webp",
+      "role": "工作台：轻微3/4角度、开心、自然陪伴",
+      "pages": [
+        1
+      ],
+      "width": 1145,
+      "height": 1374,
+      "aspectRatio": 0.833333,
+      "byteSize": 692188,
+      "sha256": "ecc5c7995b41aed6aacacbb27d684113caf38598ca507fda4d5ff318e40da9a3",
+      "format": "image/webp",
+      "nativeSize": [
+        1145,
+        1374
+      ],
+      "export": {
+        "lossless": true,
+        "resized": false,
+        "alphaBitExact": true
+      },
+      "transparent": true,
+      "fullyTransparentFraction": 0.47234,
+      "objectFit": "contain",
+      "objectPosition": "50% 50%",
+      "bodyBoundsAlphaGreaterThan16": [
+        114,
+        147,
+        1043,
+        1263
+      ],
+      "loading": "eager"
+    },
+    {
+      "id": "robot-assistant",
+      "path": "robot/robot-assistant.webp",
+      "publicUrl": "/orulink/robot/robot-assistant.webp",
+      "role": "AI助手：倾头欢迎、交流感",
+      "pages": [
+        10
+      ],
+      "width": 1254,
+      "height": 1254,
+      "aspectRatio": 1.0,
+      "byteSize": 682912,
+      "sha256": "3db2d6cc800d1c4d6b3003e393d9f49e7bb6079d882852b6de108c89476482f7",
+      "format": "image/webp",
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "export": {
+        "lossless": true,
+        "resized": false,
+        "alphaBitExact": true
+      },
+      "transparent": true,
+      "fullyTransparentFraction": 0.482459,
+      "objectFit": "contain",
+      "objectPosition": "50% 50%",
+      "bodyBoundsAlphaGreaterThan16": [
+        155,
+        88,
+        1101,
+        1183
+      ],
+      "loading": "lazy"
+    },
+    {
+      "id": "robot-device",
+      "path": "robot/robot-device.webp",
+      "publicUrl": "/orulink/robot/robot-device.webp",
+      "role": "设备绑定与设备小卡：3/4产品展示、结构清晰",
+      "pages": [
+        1,
+        11
+      ],
+      "width": 1422,
+      "height": 1106,
+      "aspectRatio": 1.285714,
+      "byteSize": 562414,
+      "sha256": "77c8d5b7c85165db7988991896212374e46c5ab5f2f754cf383bbcf62a395aa3",
+      "format": "image/webp",
+      "nativeSize": [
+        1422,
+        1106
+      ],
+      "export": {
+        "lossless": true,
+        "resized": false,
+        "alphaBitExact": true
+      },
+      "transparent": true,
+      "fullyTransparentFraction": 0.585538,
+      "objectFit": "contain",
+      "objectPosition": "50% 50%",
+      "bodyBoundsAlphaGreaterThan16": [
+        311,
+        74,
+        1132,
+        1051
+      ],
+      "loading": "lazy"
+    },
+    {
+      "id": "robot-auth",
+      "path": "robot/robot-auth.webp",
+      "publicUrl": "/orulink/robot/robot-auth.webp",
+      "role": "认证页：安静温和的欢迎姿态",
+      "pages": [
+        12,
+        13,
+        14
+      ],
+      "width": 1145,
+      "height": 1374,
+      "aspectRatio": 0.833333,
+      "byteSize": 649792,
+      "sha256": "67596ab60766d3e296c2e3a4acfc6c09c8146db50925f9e96926d26be5edfd21",
+      "format": "image/webp",
+      "nativeSize": [
+        1145,
+        1374
+      ],
+      "export": {
+        "lossless": true,
+        "resized": false,
+        "alphaBitExact": true
+      },
+      "transparent": true,
+      "fullyTransparentFraction": 0.503232,
+      "objectFit": "contain",
+      "objectPosition": "50% 50%",
+      "bodyBoundsAlphaGreaterThan16": [
+        136,
+        161,
+        1043,
+        1239
+      ],
+      "loading": "eager"
+    },
+    {
+      "id": "robot-listening",
+      "path": "robot/robot-listening.webp",
+      "publicUrl": "/orulink/robot/robot-listening.webp",
+      "role": "聆听：专注眼睛与屏内监听符号",
+      "pages": [
+        1,
+        10
+      ],
+      "width": 1254,
+      "height": 1254,
+      "aspectRatio": 1.0,
+      "byteSize": 583386,
+      "sha256": "ce51abbca6edaa2f37ea7b020fc7a08a736f08cd3f108071eaeb4087c80f4965",
+      "format": "image/webp",
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "export": {
+        "lossless": true,
+        "resized": false,
+        "alphaBitExact": true
+      },
+      "transparent": true,
+      "fullyTransparentFraction": 0.563391,
+      "objectFit": "contain",
+      "objectPosition": "50% 50%",
+      "bodyBoundsAlphaGreaterThan16": [
+        199,
+        129,
+        1060,
+        1124
+      ],
+      "loading": "lazy",
+      "stateGroup": "voice-state",
+      "stateAlignmentNote": "同1254×1254画布；底足基线差≤1px、主体高度差≤0.21%，同一contain容器即可。",
+      "optionalUses": [
+        "生活账本语音面板",
+        "生活日记语音面板",
+        "全局语音状态面板"
+      ]
+    },
+    {
+      "id": "robot-thinking",
+      "path": "robot/robot-thinking.webp",
+      "publicUrl": "/orulink/robot/robot-thinking.webp",
+      "role": "处理：屏内三点提示",
+      "pages": [
+        1,
+        10
+      ],
+      "width": 1254,
+      "height": 1254,
+      "aspectRatio": 1.0,
+      "byteSize": 590322,
+      "sha256": "485c812a547365ff0eb6d5b0b05e2d3678949a28d1bef07c8ec74e59b1b5a055",
+      "format": "image/webp",
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "export": {
+        "lossless": true,
+        "resized": false,
+        "alphaBitExact": true
+      },
+      "transparent": true,
+      "fullyTransparentFraction": 0.560992,
+      "objectFit": "contain",
+      "objectPosition": "50% 50%",
+      "bodyBoundsAlphaGreaterThan16": [
+        197,
+        128,
+        1062,
+        1125
+      ],
+      "loading": "lazy",
+      "stateGroup": "voice-state",
+      "stateAlignmentNote": "同1254×1254画布；底足基线差≤1px、主体高度差≤0.21%，同一contain容器即可。",
+      "optionalUses": [
+        "生活账本语音面板",
+        "生活日记语音面板",
+        "全局语音状态面板"
+      ]
+    },
+    {
+      "id": "robot-speaking",
+      "path": "robot/robot-speaking.webp",
+      "publicUrl": "/orulink/robot/robot-speaking.webp",
+      "role": "回复：屏内声音竖条",
+      "pages": [
+        1,
+        10
+      ],
+      "width": 1254,
+      "height": 1254,
+      "aspectRatio": 1.0,
+      "byteSize": 586248,
+      "sha256": "3bbcdb2c107f1c6806ce506d5d86a462ec27aeb95dec52500d6d5d4c71e56fe0",
+      "format": "image/webp",
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "export": {
+        "lossless": true,
+        "resized": false,
+        "alphaBitExact": true
+      },
+      "transparent": true,
+      "fullyTransparentFraction": 0.561412,
+      "objectFit": "contain",
+      "objectPosition": "50% 50%",
+      "bodyBoundsAlphaGreaterThan16": [
+        196,
+        128,
+        1062,
+        1125
+      ],
+      "loading": "lazy",
+      "stateGroup": "voice-state",
+      "stateAlignmentNote": "同1254×1254画布；底足基线差≤1px、主体高度差≤0.21%，同一contain容器即可。",
+      "optionalUses": [
+        "生活账本语音面板",
+        "生活日记语音面板",
+        "全局语音状态面板"
+      ]
+    }
+  ],
+  "pageMapping": [
+    {
+      "page": 1,
+      "name": "工作台",
+      "defaultAssets": [
+        "sidebar-campus-footer",
+        "dashboard-hero-campus",
+        "robot-dashboard",
+        "robot-device"
+      ],
+      "interactionStateAssets": [
+        "robot-listening",
+        "robot-thinking",
+        "robot-speaking"
+      ]
+    },
+    {
+      "page": 2,
+      "name": "课程与项目",
+      "defaultAssets": [
+        "app-header-campus",
+        "sidebar-campus-footer"
+      ],
+      "interactionStateAssets": []
+    },
+    {
+      "page": 3,
+      "name": "待办与计划",
+      "defaultAssets": [
+        "app-header-campus",
+        "sidebar-campus-footer"
+      ],
+      "interactionStateAssets": []
+    },
+    {
+      "page": 4,
+      "name": "校园日历",
+      "defaultAssets": [
+        "app-header-campus",
+        "sidebar-campus-footer"
+      ],
+      "interactionStateAssets": []
+    },
+    {
+      "page": 5,
+      "name": "社团与组织",
+      "defaultAssets": [
+        "app-header-campus",
+        "sidebar-campus-footer"
+      ],
+      "interactionStateAssets": []
+    },
+    {
+      "page": 6,
+      "name": "资料与成果",
+      "defaultAssets": [
+        "app-header-campus",
+        "sidebar-campus-footer"
+      ],
+      "interactionStateAssets": []
+    },
+    {
+      "page": 7,
+      "name": "校园信息",
+      "defaultAssets": [
+        "app-header-campus",
+        "sidebar-campus-footer"
+      ],
+      "interactionStateAssets": []
+    },
+    {
+      "page": 8,
+      "name": "生活账本",
+      "defaultAssets": [
+        "app-header-campus",
+        "sidebar-campus-footer"
+      ],
+      "interactionStateAssets": []
+    },
+    {
+      "page": 9,
+      "name": "生活日记",
+      "defaultAssets": [
+        "app-header-campus",
+        "sidebar-campus-footer"
+      ],
+      "interactionStateAssets": []
+    },
+    {
+      "page": 10,
+      "name": "AI助手",
+      "defaultAssets": [
+        "app-header-campus",
+        "sidebar-campus-footer",
+        "robot-assistant"
+      ],
+      "interactionStateAssets": [
+        "robot-listening",
+        "robot-thinking",
+        "robot-speaking"
+      ]
+    },
+    {
+      "page": 11,
+      "name": "设备绑定",
+      "defaultAssets": [
+        "app-header-campus",
+        "sidebar-campus-footer",
+        "robot-device"
+      ],
+      "interactionStateAssets": []
+    },
+    {
+      "page": 12,
+      "name": "登录",
+      "defaultAssets": [
+        "auth-campus",
+        "robot-auth"
+      ],
+      "interactionStateAssets": []
+    },
+    {
+      "page": 13,
+      "name": "注册",
+      "defaultAssets": [
+        "auth-campus",
+        "robot-auth"
+      ],
+      "interactionStateAssets": []
+    },
+    {
+      "page": 14,
+      "name": "重置密码",
+      "defaultAssets": [
+        "auth-campus",
+        "robot-auth"
+      ],
+      "interactionStateAssets": []
+    }
+  ],
+  "masterReferences": [
+    {
+      "path": "design/master-front.webp",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "note": "独立设计参考，非必需网页资源"
+    },
+    {
+      "path": "design/master-three-quarter.webp",
+      "width": 1422,
+      "height": 1106,
+      "transparent": true,
+      "note": "3/4参考与robot-device同源复用"
+    },
+    {
+      "path": "design/master-side.webp",
+      "width": 1254,
+      "height": 1254,
+      "transparent": true,
+      "note": "独立设计参考，非必需网页资源"
+    }
+  ],
+  "excluded": [
+    "资讯列表缩略图",
+    "日记照片",
+    "社团和组织活动照片及封面",
+    "课程/项目/任务业务缩略图",
+    "所有UI控件、文字、气泡、表单、标记、Logo字标"
+  ],
+  "frontend": {
+    "install": "将campus/和robot/复制到React项目public/orulink/；design/供设计参考，不必上线。",
+    "backgroundFit": "cover",
+    "robotFit": "contain",
+    "sidebarFit": "contain",
+    "ui": "标题、文字、按钮、表单、日历、表格、气泡、外部光晕及投影均由React/CSS实现。",
+    "loading": "每个路由只加载实际用到的资源；图片尺寸提前声明；交互状态图按需预加载。"
+  },
+  "qaSummary": {
+    "webpRoundtrip": "11/11核心资源尺寸、alpha及RGBA无损一致；3个Master亦通过。",
+    "robotCompleteness": "7/7透明，alpha>16可见主体未触画布边界，完整保留顶部与底足。",
+    "stateAlignment": "思考/回复与聆听的底足基线差1px，主体高度差约0.2%。",
+    "cutoutDetails": "少量生成器alpha=1弱像素残留在正常网页显示中近乎不可见；设备图有2个alpha≤21的近缘像素；未通过代码改变alpha。",
+    "sidebar": "真实透明，建筑集中下部；上方存在极微弱渐隐alpha，不是带白底图。",
+    "dimensions": "所有WebP保留原生尺寸，实际尺寸见每项，不声明达到未生成的分辨率。",
+    "layoutValidation": "已按object-fit几何计算裁切范围并目视检查独立资源；未在用户实际React项目中验证布局。"
+  }
+}

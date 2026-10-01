@@ -1,0 +1,30 @@
+/* These classes define image placement only. UI controls remain in React. */
+.orulink-campus-layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.orulink-page-banner { position: relative; min-height: 130px; overflow: hidden; isolation: isolate; background: #edf8ff; }
+.orulink-page-banner .orulink-campus-layer { object-position: 50% 84%; }
+.orulink-banner-copy { position: relative; z-index: 1; max-width: 40%; padding: 24px 28px; }
+.orulink-sidebar-footer { position: absolute; bottom: 0; left: 0; width: 100%; height: auto; object-fit: contain; object-position: 50% 100%; pointer-events: none; }
+.orulink-hero { position: relative; min-height: 320px; overflow: hidden; isolation: isolate; background: #eaf6ff; }
+.orulink-hero .orulink-campus-layer { object-position: 50% 58%; }
+.orulink-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(241,249,255,.88) 0%, rgba(241,249,255,.25) 38%, transparent 62%); pointer-events: none; }
+.orulink-robot { object-fit: contain; width: 100%; height: 100%; display: block; }
+.orulink-hero-robot { position: absolute; z-index: 2; left: 39%; bottom: 3%; width: 27%; height: 92%; }
+.orulink-hero-copy { position: relative; z-index: 3; width: 34%; padding: 30px; }
+.orulink-auth-scene { position: relative; overflow: hidden; min-height: 650px; background: #eef8ff; isolation: isolate; }
+.orulink-auth-scene .orulink-campus-layer { object-position: 50% 50%; }
+.orulink-auth-scene::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(244,250,255,.36) 0%, transparent 64%); pointer-events: none; }
+.orulink-auth-copy { position: relative; z-index: 3; padding: 36px; max-width: 90%; }
+.orulink-auth-robot { position: absolute; z-index: 2; width: 42%; height: 42%; left: 31%; bottom: 5%; }
+.orulink-voice-robot { width: clamp(120px, 22vw, 260px); aspect-ratio: 1; }
+@media (min-width: 1200px) { .orulink-page-banner { min-height: max(130px, calc((100vw - 240px)/11)); } }
+@media (max-width: 760px) {
+ .orulink-page-banner { min-height: 145px; }
+ .orulink-page-banner .orulink-campus-layer { object-position: 35% 75%; }
+ .orulink-banner-copy { max-width: 72%; padding: 24px 18px; }
+ .orulink-hero { min-height: 470px; }
+ .orulink-hero .orulink-campus-layer { object-position: 61% 55%; }
+ .orulink-hero-copy { width: 80%; padding: 24px; }
+ .orulink-hero-robot { left: 24%; width: 58%; height: 57%; bottom: 0; }
+ .orulink-auth-scene { min-height: 600px; }
+ .orulink-auth-robot { width: 54%; left: 23%; height: 39%; }
+}

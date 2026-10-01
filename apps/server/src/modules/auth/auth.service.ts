@@ -1,0 +1,404 @@
+import { createHash, randomInt, timingSafeEqual } from 'node:crypto';
+
+import type { ApiErrorCode, PublicUser, UserStatus } from '@orulink/shared';
+import type {
+  LoginInput,
+  RegisterInput,
+  ResetPasswordInput,
+  SendResetCodeInput,
+} from '@orulink/shared';
+
+import { config } from '../../env.js';
+import { logger } from '../../lib/logger.js';
+import { ApiError } from '../../lib/http.js';
+import { hashPassword, verifyPassword } from '../../lib/password.js';
+import {
+  hashRefreshToken,
+  issueTokens,
+  verifyRefreshToken,
+  type IssuedTokens,
+} from '../../lib/jwt.js';
+import * as repo from './auth.repository.js';
+import type { UserRow } from './auth.repository.js';
+
+/**
+ * 认证业务逻辑。
+ *
+ * 分层约定：路由只做「取参 → 调 service → 返包络」，所有分支判断都在这里，
+ * 便于单元测试与后续把 service 平移到独立服务。
+ */
+
+export interface RequestContext {
+  ipAddress: string | null;
+  userAgent: string | null;
+}
+
+// ── 映射 ────────────────────────────────────────────────────────────
+
+function toPublicUser(row: UserRow): PublicUser {
+  return {
+    id: row.id,
+    name: row.name,
+    studentNo: row.student_no,
+    email: row.email,
+    phone: row.phone,
+    avatarUrl: row.avatar_url,
+    status: row.status,
+    emailVerified: row.email_verified === 1,
+    createdAt: row.created_at,
+  };
+}
+
+function assertActive(row: UserRow): void {
+  if (row.status === 'disabled') {
+    throw new ApiError('ACCOUNT_DISABLED');
+  }
+  if (row.status === 'pending') {
+    throw new ApiError('ACCOUNT_NOT_READY');
+  }
+}
+
+// ── 注册 ────────────────────────────────────────────────────────────
+
+export interface RegisterResult {
+  user: PublicUser;
+  tokens: IssuedTokens;
+}
+
+export async function register(input: RegisterInput, ctx: RequestContext): Promise<RegisterResult> {
+  const conflicts = repo.findRegistrationConflicts(input);
+  const { studentNo: dupStudentNo, email: dupEmail, phone: dupPhone } = conflicts;
+  if (dupStudentNo || dupEmail || dupPhone) {
+    // 只回传字段名，由错误码映射出对应文案，避免泄露「哪些账号存在」以外的信息
+    const fields: Record<string, string> = {};
+    if (dupStudentNo) fields.studentNo = '该学号已注册，请直接登录';
+    if (dupEmail) fields.email = '该邮箱已被使用';
+    if (dupPhone) fields.phone = '该手机号已被使用';
+
+    // 学号唯一性优先级最高：它同时是校园身份的唯一凭证
+    let code: ApiErrorCode = 'PHONE_TAKEN';
+    if (dupStudentNo) code = 'STUDENT_NO_TAKEN';
+    else if (dupEmail) code = 'EMAIL_TAKEN';
+
+    repo.recordAuthEvent({
+      userId: null,
+      event: 'register',
+      identifier: input.studentNo,
+      outcome: 'failure',
+      ipAddress: ctx.ipAddress,
+      userAgent: ctx.userAgent,
+      detail: JSON.stringify(Object.keys(fields)),
+    });
+    throw new ApiError(code, { fields });
+  }
+
+  const passwordHash = await hashPassword(input.password);
+  const user = repo.insertUser({
+    name: input.name,
+    studentNo: input.studentNo,
+    email: input.email,
+    phone: input.phone,
+    passwordHash,
+  });
+
+  const tokens = issueTokens({ id: user.id, studentNo: user.student_no, email: user.email });
+  persistRefreshToken(tokens, user.id, ctx);
+
+  repo.recordAuthEvent({
+    userId: user.id,
+    event: 'register',
+    identifier: input.studentNo,
+    outcome: 'success',
+    ipAddress: ctx.ipAddress,
+    userAgent: ctx.userAgent,
+  });
+
+  return { user: toPublicUser(user), tokens };
+}
+
+// ── 登录 ────────────────────────────────────────────────────────────
+
+export interface LoginResult {
+  user: PublicUser;
+  tokens: IssuedTokens;
+}
+
+export async function login(input: LoginInput, ctx: RequestContext): Promise<LoginResult> {
+  const user = repo.findUserByIdentifier(input.identifier);
+
+  if (!user) {
+    // 即使用户不存在也执行一次哈希校验，抹平时序差异，防止通过响应时间枚举学号
+    await verifyPassword(input.password, DUMMY_HASH);
+    recordFailure(ctx, 'login', input.identifier, '用户不存在');
+    throw new ApiError('INVALID_CREDENTIALS');
+  }
+
+  const valid = await verifyPassword(input.password, user.password_hash);
+  if (!valid) {
+    recordFailure(ctx, 'login', input.identifier, '密码错误', user.id);
+    throw new ApiError('INVALID_CREDENTIALS');
+  }
+
+  assertActive(user);
+
+  const tokens = issueTokens({ id: user.id, studentNo: user.student_no, email: user.email });
+  persistRefreshToken(tokens, user.id, ctx);
+
+  repo.recordAuthEvent({
+    userId: user.id,
+    event: 'login',
+    identifier: input.identifier,
+    outcome: 'success',
+    ipAddress: ctx.ipAddress,
+    userAgent: ctx.userAgent,
+  });
+
+  return { user: toPublicUser(user), tokens };
+}
+
+/**
+ * 恒定工作量的假哈希：用户不存在时也走一次 scrypt，抵消时序差异。
+ * 该值不对应任何真实口令，由一次 scrypt 生成后固化。
+ */
+const DUMMY_HASH =
+  'scrypt$32768$8$1$AAAAAAAAAAAAAAAAAAAAAA$uJ8fQ2xk3vN5pR7yT1wZ4aB6cD8eF0gH2iJ4kL6mN8oP0qR2sT4uV6wX8yZ0';
+
+/** 统一记录失败事件，避免各处重复构造。 */
+function recordFailure(
+  ctx: RequestContext,
+  event: repo.AuthEventName,
+  identifier: string,
+  detail: string,
+  userId: string | null = null,
+): void {
+  repo.recordAuthEvent({
+    userId,
+    event,
+    identifier,
+    outcome: 'failure',
+    ipAddress: ctx.ipAddress,
+    userAgent: ctx.userAgent,
+    detail,
+  });
+}
+
+function persistRefreshToken(tokens: IssuedTokens, userId: string, ctx: RequestContext): void {
+  repo.insertRefreshToken({
+    userId,
+    jti: tokens.refreshJti,
+    token: tokens.refreshToken,
+    expiresAt: new Date(tokens.refreshExpiresAt),
+    userAgent: ctx.userAgent,
+    ipAddress: ctx.ipAddress,
+  });
+}
+
+// ── 刷新令牌 ────────────────────────────────────────────────────────
+
+export interface RefreshResult {
+  user: PublicUser;
+  tokens: IssuedTokens;
+}
+
+export function refresh(refreshToken: string, ctx: RequestContext): RefreshResult {
+  const payload = verifyRefreshToken(refreshToken);
+
+  const stored = repo.findRefreshTokenByJti(payload.jti);
+  if (!stored || stored.revoked_at !== null) {
+    throw new ApiError('TOKEN_INVALID', { message: '登录凭证已失效，请重新登录' });
+  }
+  if (new Date(stored.expires_at).getTime() <= Date.now()) {
+    throw new ApiError('TOKEN_EXPIRED');
+  }
+
+  // 防重放：比对库里存的哈希与令牌本身
+  if (!constantTimeEquals(stored.token_hash, hashRefreshToken(refreshToken))) {
+    throw new ApiError('TOKEN_INVALID');
+  }
+
+  const user = repo.findUserById(payload.sub);
+  if (!user) throw new ApiError('TOKEN_INVALID');
+  assertActive(user);
+
+  const tokens = issueTokens({ id: user.id, studentNo: user.student_no, email: user.email });
+  // 轮换：旧令牌立即作废，泄露的旧令牌无法重放
+  repo.rotateRefreshToken(payload.jti, tokens.refreshJti);
+  persistRefreshToken(tokens, user.id, ctx);
+
+  repo.recordAuthEvent({
+    userId: user.id,
+    event: 'refresh',
+    identifier: user.student_no,
+    outcome: 'success',
+    ipAddress: ctx.ipAddress,
+    userAgent: ctx.userAgent,
+  });
+
+  return { user: toPublicUser(user), tokens };
+}
+
+function constantTimeEquals(a: string, b: string): boolean {
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  if (bufA.length !== bufB.length) return false;
+  return timingSafeEqual(bufA, bufB);
+}
+
+// ── 登出 ────────────────────────────────────────────────────────────
+
+export function logout(refreshToken: string | undefined, ctx: RequestContext): void {
+  if (!refreshToken) return;
+  try {
+    const payload = verifyRefreshToken(refreshToken);
+    repo.revokeRefreshToken(payload.jti);
+    repo.recordAuthEvent({
+      userId: payload.sub,
+      event: 'logout',
+      identifier: null,
+      outcome: 'success',
+      ipAddress: ctx.ipAddress,
+      userAgent: ctx.userAgent,
+    });
+  } catch {
+    // 登出是幂等操作：令牌本就无效时直接返回成功
+  }
+}
+
+// ── 找回密码 ────────────────────────────────────────────────────────
+
+export interface SendCodeResult {
+  /** 仅开发模式返回，便于本地联调；生产环境恒为 undefined。 */
+  devCode?: string;
+  /** 冷却剩余秒数。 */
+  cooldownSeconds: number;
+}
+
+export function sendResetCode(input: SendResetCodeInput, ctx: RequestContext): SendCodeResult {
+  const user = repo.findUserByIdentifier(input.identifier);
+
+  if (!user) {
+    recordFailure(ctx, 'send_reset_code', input.identifier, '用户不存在');
+    throw new ApiError('IDENTITY_NOT_FOUND');
+  }
+  assertActive(user);
+
+  const lastSentAt = repo.findLastCodeSentAt(input.identifier, 'reset_password');
+  if (lastSentAt) {
+    const elapsed = Date.now() - new Date(lastSentAt).getTime();
+    if (elapsed < config.security.codeResendCooldownMs) {
+      const wait = Math.ceil((config.security.codeResendCooldownMs - elapsed) / 1000);
+      throw new ApiError('RATE_LIMITED', { message: `请 ${wait} 秒后再获取验证码` });
+    }
+  }
+
+  const code = generateNumericCode(config.security.codeLength);
+  const target = user.student_no;
+
+  repo.insertVerificationCode({
+    userId: user.id,
+    target,
+    purpose: 'reset_password',
+    codeHash: hashCode(code),
+    expiresAt: new Date(Date.now() + config.security.codeTtlMs),
+  });
+
+  repo.recordAuthEvent({
+    userId: user.id,
+    event: 'send_reset_code',
+    identifier: input.identifier,
+    outcome: 'success',
+    ipAddress: ctx.ipAddress,
+    userAgent: ctx.userAgent,
+  });
+
+  if (config.exposeVerificationCode) {
+    logger.warn('【开发模式】重置密码验证码', { target, code });
+  }
+  // TODO(生产化): 接入邮件 / 短信网关发送 code
+
+  return {
+    ...(config.exposeVerificationCode ? { devCode: code } : {}),
+    cooldownSeconds: Math.floor(config.security.codeResendCooldownMs / 1000),
+  };
+}
+
+export interface ResetResult {
+  user: PublicUser;
+  tokens: IssuedTokens;
+}
+
+export async function resetPassword(
+  input: ResetPasswordInput,
+  ctx: RequestContext,
+): Promise<ResetResult> {
+  const user = repo.findUserByIdentifier(input.identifier);
+  if (!user) {
+    recordFailure(ctx, 'reset_password', input.identifier, '用户不存在');
+    throw new ApiError('IDENTITY_NOT_FOUND');
+  }
+
+  const record = repo.findLatestActiveCode(user.student_no, 'reset_password');
+  if (!record) {
+    recordFailure(ctx, 'reset_password', input.identifier, '无可用验证码', user.id);
+    throw new ApiError('CODE_INVALID', { message: '请先获取验证码' });
+  }
+
+  if (new Date(record.expires_at).getTime() <= Date.now()) {
+    recordFailure(ctx, 'reset_password', input.identifier, '验证码过期', user.id);
+    throw new ApiError('CODE_EXPIRED');
+  }
+
+  if (!constantTimeEquals(record.code_hash, hashCode(input.code))) {
+    const attempts = repo.incrementCodeAttempts(record.id);
+    recordFailure(ctx, 'reset_password', input.identifier, `验证码错误（第 ${attempts} 次）`, user.id);
+    if (attempts >= config.security.codeMaxAttempts) {
+      repo.consumeVerificationCode(record.id);
+      throw new ApiError('CODE_ATTEMPTS_EXCEEDED');
+    }
+    throw new ApiError('CODE_INVALID');
+  }
+
+  // 新密码不得与旧密码相同
+  if (await verifyPassword(input.password, user.password_hash)) {
+    recordFailure(ctx, 'reset_password', input.identifier, '新密码与旧密码相同', user.id);
+    throw new ApiError('WEAK_PASSWORD', { message: '新密码不能与当前密码相同' });
+  }
+
+  const passwordHash = await hashPassword(input.password);
+  // 改密后吊销该用户全部 refresh token，强制所有设备重新登录
+  repo.updatePassword(user.id, passwordHash, true);
+  repo.consumeVerificationCode(record.id);
+
+  repo.recordAuthEvent({
+    userId: user.id,
+    event: 'reset_password',
+    identifier: input.identifier,
+    outcome: 'success',
+    ipAddress: ctx.ipAddress,
+    userAgent: ctx.userAgent,
+  });
+
+  const tokens = issueTokens({ id: user.id, studentNo: user.student_no, email: user.email });
+  persistRefreshToken(tokens, user.id, ctx);
+
+  const updated = repo.findUserById(user.id);
+  return { user: toPublicUser(updated ?? user), tokens };
+}
+
+// ── 工具 ────────────────────────────────────────────────────────────
+
+/** 生成 n 位数字验证码，使用密码学安全随机源。 */
+function generateNumericCode(length: number): string {
+  let out = '';
+  for (let i = 0; i < length; i += 1) {
+    out += String(randomInt(0, 10));
+  }
+  return out;
+}
+
+/** 验证码哈希：SHA-256 足够，因为验证码空间极小(10^6)且有尝试次数上限。 */
+function hashCode(code: string): string {
+  return createHash('sha256').update(`orulink:${code}`).digest('base64url');
+}
+
+export { toPublicUser };

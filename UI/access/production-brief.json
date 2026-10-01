@@ -1,0 +1,646 @@
+{
+  "campus": {
+    "schemaVersion": 1,
+    "product": "ORULINK 校园智能伙伴",
+    "generationPolicy": "Generate each resource as one separate image. Share campus architecture, lighting and colors; adapt camera, density, detail, contrast and empty space to the resource's own page role. Never produce a contact sheet or an entire UI screenshot.",
+    "campusStyle": {
+      "identity": "One modern university campus with ivory-white classroom blocks, pale blue glazing, a slender pale clock tower with a muted blue pyramidal roof, soft pale green deciduous trees, a few blue-green slender trees, open paved walks and light lawns.",
+      "rendering": "Soft, bright, semi-realistic 3D illustration; believable spatial depth and simple clean material surfaces. Header and sidebar simplify the same campus, while dashboard and auth retain more spatial and vegetation detail.",
+      "lighting": "Consistent late-morning neutral daylight, soft shadows, airy pale blue sky, no dramatic backlight or sunset.",
+      "palette": {
+        "sky": "#DDEFFD",
+        "white": "#F7FAFD",
+        "buildingBlue": "#AFCFE6",
+        "treeGreen": "#B9D0A9",
+        "blueGreen": "#9ABFC0"
+      },
+      "exclusions": [
+        "UI elements",
+        "robot",
+        "people",
+        "text",
+        "logos",
+        "slogans",
+        "watermarks",
+        "signage lettering",
+        "business-content photographs"
+      ],
+      "coordinateConvention": "All safe-area coordinates are normalized fractions [0,1] of the finished source image; x increases rightward and y downward."
+    },
+    "resources": [
+      {
+        "filename": "campus/app-header-campus.webp",
+        "targetSize": {
+          "width": 2400,
+          "height": 500
+        },
+        "opaque": true,
+        "density": "Low. Simplified small architectural silhouettes and broad pale sky, with restrained window repetition.",
+        "composition": {
+          "purpose": "A narrow business-page title banner, not a full environmental hero.",
+          "camera": "Distant panoramic view across the university academic core.",
+          "left": "x=0.00–0.35: pale blue sky and very faint distant landscaping, no foreground branches or high-contrast objects.",
+          "center": "x=0.44–0.75: shared slender clock tower and a white teaching building with pale blue vertical glazing, surrounded by understated trees.",
+          "right": "x=0.75–1.00: sparse tree groups and a continued low classroom wing; continuity without visual clutter.",
+          "depth": "Light aerial perspective, a thin lawn and path near the lower edge; no large foreground paving slab.",
+          "contrast": "Lowest among the opaque campus images; a soft pale atmosphere that supports dark HTML headings."
+        },
+        "safeAreas": {
+          "title": {
+            "x0": 0.02,
+            "y0": 0.4,
+            "x1": 0.34,
+            "y1": 0.85,
+            "purpose": "Low-detail area behind desktop title and subtitle."
+          },
+          "landmarkBand": {
+            "x0": 0.43,
+            "y0": 0.44,
+            "x1": 0.83,
+            "y1": 0.84,
+            "purpose": "Complete clock-tower roof, teaching-building rooflines and major tree crowns must fit within this vertical band for narrow 11:1 header cropping."
+          },
+          "skylineBaseline": {
+            "y": 0.85,
+            "purpose": "Place the important campus silhouette on a consistent near-bottom baseline."
+          },
+          "note": "The source is 4.8:1, while the reference desktop header is approximately 11:1. The recommended desktop cover crop shows roughly y=0.43–0.86. Do not distribute important features across the full source height."
+        },
+        "objectPositionDesktop": "60% 76%",
+        "mobileCropping": {
+          "objectPosition": "64% 76%",
+          "priority": "Retain the clock tower and its adjoining teaching building; distant side wings may crop.",
+          "instruction": "Use a pale CSS wash behind the live heading if the reduced viewport puts the campus silhouette behind text. Keep titles in HTML; do not stretch the image or force all desktop scenery to remain visible."
+        },
+        "prompt": "Create ONE separate clean web-background asset, a very wide panoramic title-banner illustration for the ORULINK university campus, 2400 by 500 composition. The same campus has ivory-white modern university classroom blocks, pale blue vertical glazing, one slender ivory clock tower with a muted blue pyramidal roof, and soft pale green and blue-green trees. Soft bright neutral late-morning daylight, airy pale blue sky, subtle wispy clouds, gentle shadows, high brightness and low saturation. Use a refined soft semi-realistic 3D illustration style with simpler distant details and lower contrast than a hero scene. Keep the left 35 percent extremely calm, mostly pale sky with only faint distant landscaping. Put the clock tower and main teaching block between 44 and 75 percent of the image width, with sparse continuing buildings and trees on the right. Critical composition: the ENTIRE clock-tower roof, major building rooflines, tree crowns and campus silhouette must fit in the narrow horizontal safety band from 44 to 84 percent of the canvas height; keep the complete important silhouette in that band and a thin landscape baseline at 85 percent. This image will be cropped to an even flatter header. No tall foreground trees, no large foreground objects, no dark contrast, no busy window microdetail. Produce a full uninterrupted reconstructed campus image, never a crop of a UI screenshot. No robot, people, text, lettering on the clock, lettering on buildings, branding, logo, watermark, slogan, button, card, speech bubble, form or any UI component. Opaque background."
+      },
+      {
+        "filename": "campus/sidebar-campus-footer.webp",
+        "targetSize": {
+          "width": 600,
+          "height": 500
+        },
+        "opaque": false,
+        "density": "Very low. Small delicate campus silhouettes at the bottom; no visual weight in the upper half.",
+        "composition": {
+          "purpose": "Subtle decorative illustration anchored at the bottom of a white navigation sidebar.",
+          "camera": "Simplified distant view of a teaching-building wing from the same campus.",
+          "upper": "Top 60 percent is genuinely transparent, not painted white.",
+          "bottom": "Bottom 30–35 percent contains an ivory-white classroom wing, a modest pale blue tower/block, and a few soft blue-green trees.",
+          "fade": "The skyline and trees fade upward through alpha, smoothly blending into empty transparent space.",
+          "contrast": "Extremely low, with blue-white and diluted green material colors. The decorative layer must remain subordinate to menu text."
+        },
+        "safeAreas": {
+          "menuClear": {
+            "x0": 0,
+            "y0": 0,
+            "x1": 1,
+            "y1": 0.6,
+            "purpose": "Alpha must be zero throughout the top 60 percent."
+          },
+          "fadeBand": {
+            "x0": 0,
+            "y0": 0.6,
+            "x1": 1,
+            "y1": 0.76,
+            "purpose": "Only soft alpha transition and faint tree or roof tips; avoid sharp rectangular fade boundaries."
+          },
+          "illustration": {
+            "x0": 0.03,
+            "y0": 0.7,
+            "x1": 0.97,
+            "y1": 0.98,
+            "purpose": "Primary school buildings and landscape are confined to the bottom."
+          },
+          "note": "There is no slogan or logo area in the bitmap. Any sidebar footer text belongs to HTML."
+        },
+        "objectPositionDesktop": "center bottom",
+        "mobileCropping": {
+          "objectPosition": "center bottom",
+          "priority": "Keep the bottom decoration width proportional in a collapsible menu.",
+          "instruction": "Use contain at sidebar width and anchor to the bottom. A collapsed icon-only sidebar may hide this decoration; no mobile regeneration is necessary."
+        },
+        "prompt": "Create ONE separate transparent decorative campus illustration for the bottom of a white navigation sidebar, 600 by 500 composition. This is the same ORULINK university with ivory-white modern teaching blocks, pale blue glazing, a modest distant building tower, and soft pale green and blue-green trees. Render a refined simplified soft 3D illustration with broad quiet forms, extremely pale colors, very low saturation and very low contrast. The upper 60 percent of the canvas must be completely empty and genuinely transparent. Cluster the complete small teaching buildings, a few trees and a very thin lawn/path only in the bottom 30 to 35 percent. Let the artwork naturally fade upward using actual partial transparency between 60 and 76 percent of the canvas height. A delicate airy blue-white silhouette, softly illuminated by neutral late-morning light, designed to blend into a white sidebar without obscuring menus. Preserve clean alpha edges with no rectangular white or gray panel and no checkerboard painted into the image. No sky background, no opaque ground rectangle, no robot, no people, no text, lettering, signage writing, slogan, branding, logo, watermark, button, menu, card or other UI. Transparent background."
+      },
+      {
+        "filename": "campus/dashboard-hero-campus.webp",
+        "targetSize": {
+          "width": 2200,
+          "height": 700
+        },
+        "opaque": true,
+        "density": "Medium-low. A spacious real campus hero with more building depth and foliage than the title banner, but broad quiet zones for live page content.",
+        "composition": {
+          "purpose": "Environmental hero behind a separate full-body robot on the dashboard.",
+          "camera": "A broad gently elevated eye-level view toward a modern teaching-building courtyard on the same campus.",
+          "left": "x=0.00–0.34: pale sky, distant airy greenery and calm light paving, keeping a quiet background for title and description.",
+          "robotPlacement": "x=0.43–0.61: an uninterrupted open light path or lawn; no pole, bush, bench, monument, tree trunk or sharp architectural line behind the robot.",
+          "centerRight": "A white four-to-six-story teaching block with blue glazing and softer low connecting wings spans the center-right background.",
+          "right": "Continued campus courtyard and trees; real uninterrupted scene behind future HTML overlays.",
+          "foreground": "A shallow open walkway or lawn that gives the robot a plausible space, without a dedicated pedestal or baked-in robot shadow."
+        },
+        "safeAreas": {
+          "title": {
+            "x0": 0.02,
+            "y0": 0.18,
+            "x1": 0.34,
+            "y1": 0.84,
+            "purpose": "Low-frequency scene region for dashboard text."
+          },
+          "robot": {
+            "x0": 0.43,
+            "y0": 0.29,
+            "x1": 0.62,
+            "y1": 0.9,
+            "purpose": "Clear backdrop and ground behind the independently positioned robot."
+          },
+          "cropCritical": {
+            "x0": 0.38,
+            "y0": 0.2,
+            "x1": 0.94,
+            "y1": 0.87,
+            "purpose": "Core teaching-building mass and open robot location survive the reference desktop hero crop."
+          },
+          "note": "The reference hero is approximately 4.4:1; the 3.14:1 source is vertically cropped under cover. Keep useful architecture and robot ground within the central roughly 70 percent of source height."
+        },
+        "objectPositionDesktop": "56% 65%",
+        "mobileCropping": {
+          "objectPosition": "57% 65%",
+          "priority": "Keep the central open robot location and enough of a classroom building to read as campus.",
+          "instruction": "The HTML title can stack above the image on small screens. Allow the far-left landscape and far-right wings to crop instead of shrinking the full source into a letterbox."
+        },
+        "prompt": "Create ONE separate clean environmental dashboard-hero background, 2200 by 700 composition, for the ORULINK university. Same campus architecture and morning as the other resources: ivory-white four-to-six-story modern teaching buildings, pale blue glazing, flat clean rooflines, soft pale green deciduous trees and occasional blue-green slender trees, airy pale blue sky and gentle white clouds. Refined bright semi-realistic 3D illustration with believable courtyard depth, neutral late-morning daylight, soft natural shadows, high brightness and low saturation. This hero is more spatial and detailed than a narrow title banner, but is still calm and light. Keep the left 34 percent quiet with pale sky, faint distant greenery and simple light paving so HTML headings remain readable. Reserve a complete open placement zone from 43 to 62 percent of the width, from 29 to 90 percent of the height, for a robot that will be composited later; no object, post, bush, bench or vertical trunk should occupy this zone. Across the center-right background show a white modern classroom block with pale blue windows, connecting wings, lawn and tree groups. The far-right campus must continue naturally behind future HTML content, with no abrupt scenic panel. Place core architecture and useful ground within the central 20 to 87 percent of the height so a flatter desktop hero crop still works. A shallow spacious foreground walkway or lawn, no robot pedestal, no robot-specific shadow, no luminous ring and no stage. Fully rebuild all visible and previously occluded scene areas. No robots, people, text, lettering on buildings, signs, slogans, logo, watermark, title, card, button, speech bubble, panel or other UI. Opaque background."
+      },
+      {
+        "filename": "campus/auth-campus.webp",
+        "targetSize": {
+          "width": 1920,
+          "height": 1400
+        },
+        "opaque": true,
+        "density": "Medium. Richest spatial depth and greenery in the set, with a broad calm upper sky for marketing copy and a clean foreground for the robot.",
+        "composition": {
+          "purpose": "Reusable auth environment for a wide login view and portrait-like registration/reset marketing panels.",
+          "camera": "Eye-level view into the same modern university courtyard from a second plausible campus position.",
+          "sky": "Upper 45–55 percent is mostly bright pale blue sky and soft sparse clouds; no dense hanging tree canopy across the center.",
+          "buildings": "White-blue teaching buildings frame the middle and lower scene with balanced perspective; same materials and window language as dashboard/header.",
+          "greenery": "Ample trees and planted lawns around the campus paths, slightly more spatial and layered than dashboard.",
+          "robotPlacement": "A broad low pale stone ledge or uninterrupted paved area across the lower-middle foreground; the robot will be a separate transparent image.",
+          "optionalMonument": "At most one small blank pale campus stone monument, off-center and outside the main robot landing zone. No engraved text.",
+          "depth": "Natural moderate depth of field: clear enough to recognize the campus, with slightly softened distant buildings; never heavily blurred photography."
+        },
+        "safeAreas": {
+          "marketing": {
+            "x0": 0.16,
+            "y0": 0.05,
+            "x1": 0.75,
+            "y1": 0.45,
+            "purpose": "Quiet sky that still survives a central portrait crop."
+          },
+          "robot": {
+            "x0": 0.36,
+            "y0": 0.54,
+            "x1": 0.67,
+            "y1": 0.94,
+            "purpose": "Continuous quiet backdrop and foreground for auth robot overlay."
+          },
+          "portraitSafe": {
+            "x0": 0.15,
+            "y0": 0.03,
+            "x1": 0.85,
+            "y1": 0.97,
+            "purpose": "Enough sky, teaching buildings, greenery and open ground must remain in this central 70 percent for 0.94:1 left-panel cover crops."
+          },
+          "loginWideSafe": {
+            "x0": 0.04,
+            "y0": 0.15,
+            "x1": 0.96,
+            "y1": 0.93,
+            "purpose": "Keep main rooflines and useful ground inside this vertical range for the wide login cover crop."
+          },
+          "note": "Do not require the UI title to remain at an identical source-image coordinate on every auth page. Text and robot are positioned independently by React/CSS."
+        },
+        "objectPositionDesktop": {
+          "login": "50% 66%",
+          "register": "48% 54%",
+          "reset": "53% 55%"
+        },
+        "mobileCropping": {
+          "objectPosition": "50% 60%",
+          "priority": "Keep a central quiet sky, recognizable teaching block and clear lower-middle ground.",
+          "instruction": "A phone can use this as a shorter promotional hero or hide the promotional panel to prioritize the form. No text, robot or UI is baked into this asset."
+        },
+        "prompt": "Create ONE separate reconstructed clean authentication-page campus environment, 1920 by 1400 composition, for the ORULINK university. Use the same bright soft semi-realistic 3D illustration style, white materials, pale blue window glazing, pale green trees and neutral late-morning daylight as the dashboard campus. This view is a different believable viewpoint within the SAME campus, with more real spatial depth and more layered vegetation than the narrow business header. Modern ivory-white four-to-six-story university teaching blocks and pale blue glass frame a landscaped courtyard. Bright airy pale blue sky and sparse soft white clouds occupy the upper 45 to 55 percent, especially the central 16 to 75 percent of the image width, leaving a broad clean sky area for HTML marketing text. Ample gentle green deciduous trees, light lawns, broad campus walking paths and a sunlit courtyard appear in the middle and lower scene. Keep the central 70 percent of the image self-contained: a portrait crop must still show quiet sky, recognizable university architecture, trees and open ground. Reserve an uninterrupted quiet foreground placement zone between 36 and 67 percent of the image width and between 54 and 94 percent of the height for a separate robot overlay. A broad low pale stone ledge or smooth paved walk can run across the lower-middle foreground, but no robot pedestal or robot-specific shadow. One small unlettered pale campus stone monument may stand to the side, outside this placement zone. Buildings have the same clean white-blue modern architectural language as the other resources; an optional very distant small blue-roof clock tower may subtly suggest the shared campus, but it must not compete with the open sky. Soft natural light, gentle contact shadows for actual scene elements, moderate natural depth, restrained detail, no harsh contrast or dramatic futuristic architecture. Rebuild a complete continuous environment with no areas obscured by baked-in objects from a UI. No robots, people, text, engraved writing, slogans, logo, watermark, heading, speech bubble, card, form, button or any UI. Opaque background."
+      }
+    ],
+    "pageReuse": [
+      {
+        "page": "01-工作台",
+        "campus": [
+          "campus/sidebar-campus-footer.webp",
+          "campus/dashboard-hero-campus.webp"
+        ],
+        "usage": "共用 Sidebar 装饰；工作台专用空间感 Hero。"
+      },
+      {
+        "page": "02-课程与项目",
+        "campus": [
+          "campus/app-header-campus.webp",
+          "campus/sidebar-campus-footer.webp"
+        ],
+        "usage": "共用业务标题背景与 Sidebar。"
+      },
+      {
+        "page": "03-待办与计划",
+        "campus": [
+          "campus/app-header-campus.webp",
+          "campus/sidebar-campus-footer.webp"
+        ],
+        "usage": "共用业务标题背景与 Sidebar。"
+      },
+      {
+        "page": "04-校园日历",
+        "campus": [
+          "campus/app-header-campus.webp",
+          "campus/sidebar-campus-footer.webp"
+        ],
+        "usage": "共用业务标题背景与 Sidebar。"
+      },
+      {
+        "page": "05-社团与组织",
+        "campus": [
+          "campus/app-header-campus.webp",
+          "campus/sidebar-campus-footer.webp"
+        ],
+        "usage": "共用两资源；组织卡片和活动照片属于业务内容，不生成。"
+      },
+      {
+        "page": "06-资料与成果",
+        "campus": [
+          "campus/app-header-campus.webp",
+          "campus/sidebar-campus-footer.webp"
+        ],
+        "usage": "共用两资源；文件封面来自实际文档，不为其新增图片。"
+      },
+      {
+        "page": "07-校园信息",
+        "campus": [
+          "campus/app-header-campus.webp",
+          "campus/sidebar-campus-footer.webp"
+        ],
+        "usage": "共用两资源；资讯缩略图不生成。"
+      },
+      {
+        "page": "08-生活账本",
+        "campus": [
+          "campus/app-header-campus.webp",
+          "campus/sidebar-campus-footer.webp"
+        ],
+        "usage": "共用两资源；图表、语音输入与提示模块用代码。"
+      },
+      {
+        "page": "09-生活日记",
+        "campus": [
+          "campus/app-header-campus.webp",
+          "campus/sidebar-campus-footer.webp"
+        ],
+        "usage": "共用两资源；日记照片不生成。"
+      },
+      {
+        "page": "10-AI助手",
+        "campus": [
+          "campus/app-header-campus.webp",
+          "campus/sidebar-campus-footer.webp"
+        ],
+        "usage": "共用两资源；机器人身后的极淡校园剪影可省略或低透明度复用 Sidebar 装饰。"
+      },
+      {
+        "page": "11-设备绑定",
+        "campus": [
+          "campus/app-header-campus.webp",
+          "campus/sidebar-campus-footer.webp"
+        ],
+        "usage": "共用两资源；设备展示台面的光晕和背景通过 CSS。"
+      },
+      {
+        "page": "12-登录",
+        "campus": [
+          "campus/auth-campus.webp"
+        ],
+        "usage": "认证校园母图作为宽屏环境，独立叠加标题、机器人与表单。",
+        "objectPosition": "50% 66%"
+      },
+      {
+        "page": "13-注册",
+        "campus": [
+          "campus/auth-campus.webp"
+        ],
+        "usage": "同一认证母图裁切为左侧纵向营销场景。",
+        "objectPosition": "48% 54%"
+      },
+      {
+        "page": "14-重置密码",
+        "campus": [
+          "campus/auth-campus.webp"
+        ],
+        "usage": "同一认证母图裁切为左侧纵向营销场景；忘记密码可直接复用。",
+        "objectPosition": "53% 55%"
+      }
+    ]
+  },
+  "robot": {
+    "schemaVersion": "1.0",
+    "product": "ORULINK 校园智能伙伴",
+    "character": "ORULINK Buddy",
+    "sourcePagesReviewed": [
+      "01-工作台(2).png",
+      "02-课程与项目(2).png",
+      "03-待办与计划(1).png",
+      "04-校园日历(1).png",
+      "05-社团与组织(1).png",
+      "06-资料与成果(1).png",
+      "07-校园信息(1).png",
+      "08-生活账本(1).png",
+      "09-生活日记(1).png",
+      "10-AI助手(1).png",
+      "11-设备绑定(1).png",
+      "12-登录页(1).png",
+      "13-注册页(1).png",
+      "14-重置密码页(2).png"
+    ],
+    "masterDesign": {
+      "decision": "以工作台和三个认证页共用的圆形机型为主参考，统一 AI 助手和设备绑定页；保留各场景不同朝向、姿态、表情和构图。",
+      "referencePriority": [
+        "01-工作台(2).png",
+        "12-登录页(1).png",
+        "13-注册页(1).png",
+        "14-重置密码页(2).png"
+      ],
+      "structure": "One compact round disc-shaped, softly spherical desktop robot. Its large white circular head-shell is also the main body. A very short central connection leads to exactly two small white trapezoidal foot-pods. No separate torso, no long neck, no arms, no hands, no wheels, no top antenna or separate camera tower.",
+      "proportions": {
+        "roundShellHeightToTotalHeight": 0.78,
+        "faceScreenDiameterToShellWidth": 0.72,
+        "combinedFootWidthToShellWidth": 0.92,
+        "footHeightToTotalHeight": 0.17,
+        "connectionHeightToTotalHeight": 0.05,
+        "note": "These ratios define the master silhouette. Pose and perspective may alter projected dimensions but not the physical design."
+      },
+      "face": "A single circular glossy black display inset within the white shell, surrounded by one smooth pale metallic-white circular rim. Two small cyan-blue expressive eyes; modest screen graphics below the eyes may change with state. Do not change the screen into a rounded rectangle.",
+      "sensorLayout": "Fixed above the face, in front-view left-to-right order: one larger black circular camera lens, one smaller black circular sensor, one short horizontal black pill-shaped sensor slot. All three are flush with the same upper white shell. Keep their positions, counts, sizes, spacing and hardware unchanged in every asset. Perspective may alter visibility.",
+      "sideLights": "One recessed blue-cyan circular light ring at each side of the round shell. Same placement, ring diameter and housing in every view. State may change brightness, never shape or hardware.",
+      "brandMark": "One small unlettered blue circular inset mark centered on the lower front white shell beneath the black display. Same location and design on every asset. No ORULINK letters, no words, no other logo.",
+      "materials": "Pearl white semi-matte premium product plastic with soft polished highlights; black glass display with restrained reflections; subtle cool pale metallic rim; consistent cyan-blue emissions. Product-quality industrial design, approachable and young but not a children's toy.",
+      "lighting": "Soft daylight-style studio illumination from upper front-left, gentle fill from right, cool-neutral white balance. Sufficient clean local contrast to read on pale blue-white campus backgrounds. No dramatic colored scene lighting.",
+      "referenceViews": [
+        "Front view with level face and feet",
+        "Three-quarter view with approximately 25 degrees of yaw",
+        "Side view revealing the same recessed blue ring and shell depth"
+      ],
+      "allowedChanges": [
+        "Yaw and slight head-shell tilt",
+        "Expression on the existing screen",
+        "Screen status graphic",
+        "Subtle light intensity",
+        "Asset framing appropriate to the page"
+      ],
+      "forbiddenChanges": [
+        "Robot model",
+        "Head or shell geometry",
+        "Separate body or torso",
+        "Sensor count or placement",
+        "Circular screen shape",
+        "Foot-pod structure",
+        "Materials",
+        "Brand-mark position",
+        "Addition of arms, hands, wheels or antenna"
+      ],
+      "alphaRequirements": "Actual transparent background, not painted checkerboard. Clean antialiased edges. Entire camera housing, shell and both foot-pods included. No clipped parts, white rectangle, grey rectangle, campus, floor, platform or scene. No baked cast shadow extending beyond the silhouette; local self-shadowing is allowed. Keep appropriate transparent safety margin.",
+      "commonPrompt": "Use the approved ORULINK Buddy master reference as the exact same robot model. Render one independent, complete, full-body cutout of this round desktop robot, not a sheet or collage. A pearl-white round disc-shaped softly spherical shell forms its head and main body; one circular glossy black face screen with a pale circular rim; fixed upper sensors in front-view order: large black camera lens at upper left, smaller black circular sensor, short horizontal black pill slot; recessed cyan ring at each side; one tiny unlettered blue ring mark centered on the lower front white shell; a very short central connection and exactly two white trapezoidal foot-pods with dark thin sole trim. No separate torso, no long neck, no arms, no hands, no wheels, no antenna, no camera tower. Preserve the master silhouette, sensor architecture, material and cyan light color exactly. Friendly premium industrial design for university students, detailed restrained product rendering, consistent soft cool-neutral daylight from upper front-left. Truly transparent RGBA background with clean edges and safe empty margins. Full subject included, both feet visible, no cropping. No scene, no floor, no platform, no rectangular shadow, no extra objects, no dialogue bubbles, no UI, no letters, no readable text, no watermark."
+    },
+    "assets": [
+      {
+        "filename": "robot/robot-dashboard.webp",
+        "targetSize": {
+          "width": 1000,
+          "height": 1200
+        },
+        "pose": "完整站立；轻微 8° 三分之四朝向；主体向画面左侧轻倾约 3°；开心弧形双眼；面屏下方少量柔和蓝色竖条；有陪伴感但动作自然。",
+        "anchor": {
+          "x": 0.5,
+          "baselineY": 0.91,
+          "maxSubjectHeight": 0.81,
+          "maxSubjectWidth": 0.8,
+          "origin": "normalized top-left",
+          "recommendedObjectPosition": "50% 100%"
+        },
+        "pageReuse": [
+          "01 工作台智能伙伴 Hero"
+        ],
+        "prompt": "Use the approved master reference for the exact same ORULINK Buddy. One complete round white desktop robot with the same circular black screen, fixed upper camera/sensor/slot, two fixed cyan side rings, lower unlettered blue ring mark and two small trapezoidal foot-pods; no arms or separate torso. Dashboard companion pose: almost frontal, about eight degrees of yaw, a natural three-degree friendly lean toward the viewer's left. Two happy cyan arch-shaped eyes and a compact gentle cyan equalizer at the bottom of the existing face screen. Convey a cheerful morning companion without exaggerated motion. Vertical 5:6 composition; subject centered horizontally, full robot occupying about 81 percent of canvas height, soles at 91 percent canvas height, generous transparent space above and beside the entire silhouette. Consistent soft daylight, pearl-white material, premium product rendering. Truly transparent background, complete clean cutout, no campus or floor, no platform, no bubble, no text or letters, no UI, no extra objects. This must look like the same product as the master, only the welcoming pose and face state change."
+      },
+      {
+        "filename": "robot/robot-assistant.webp",
+        "targetSize": {
+          "width": 1200,
+          "height": 1200
+        },
+        "pose": "欢迎交流姿态；朝画面右侧微转约 12°，并微倾约 6°；友好微笑眼；不添加手臂，使用倾头表达欢迎。",
+        "anchor": {
+          "x": 0.5,
+          "baselineY": 0.9,
+          "maxSubjectHeight": 0.79,
+          "maxSubjectWidth": 0.69,
+          "origin": "normalized top-left",
+          "recommendedObjectPosition": "50% 100%"
+        },
+        "pageReuse": [
+          "10 AI 助手欢迎区域",
+          "AI 助手空会话欢迎区"
+        ],
+        "prompt": "Use the approved master reference for the exact same ORULINK Buddy round desktop robot. Preserve its circular white shell-body, circular glossy black face, exact flush upper camera/sensor/slot, fixed side cyan rings, lower unlettered blue ring mark, short central connection and exactly two small white trapezoidal foot-pods. No arms, no hands, no human-shaped torso. Assistant welcome pose: turn approximately twelve degrees toward the viewer's right and tilt the round shell gently six degrees as if attending to a person; friendly open smiling cyan eyes and one small restrained cyan smile inside the existing face. Communicative, warm and approachable for university students; welcome is expressed by orientation and expression, not by adding a waving arm. Square composition; complete robot centered with soles at 90 percent canvas height, about 79 percent height and no more than 69 percent width, transparent safety margin on all sides. Match the master's white material, blue light and soft cool daylight. Truly transparent RGBA background, clean complete independent cutout, no campus, no floor or platform, no chat bubble, no letters, no text, no UI, no floating icons or props."
+      },
+      {
+        "filename": "robot/robot-device.webp",
+        "targetSize": {
+          "width": 1400,
+          "height": 1100
+        },
+        "pose": "产品展示；约 25° 三分之四视角；主体端正不倾斜；顶部传感器、侧边灯环、壳体厚度和底足结构清楚；平静友好的蓝色双眼。",
+        "anchor": {
+          "x": 0.5,
+          "baselineY": 0.9,
+          "maxSubjectHeight": 0.8,
+          "maxSubjectWidth": 0.56,
+          "origin": "normalized top-left",
+          "recommendedObjectPosition": "50% 100%"
+        },
+        "pageReuse": [
+          "11 设备绑定当前设备展示",
+          "01 工作台我的设备缩略展示",
+          "我的设备详情",
+          "绑定成功结果"
+        ],
+        "prompt": "Use the approved master reference for the exact same ORULINK Buddy. A single complete round pearl-white desktop robot with the same circular black face screen, exact flush camera and sensor arrangement above it, recessed cyan ring on each side, one tiny unlettered blue ring mark on the lower front white shell, short central connector and exactly two trapezoidal white foot-pods. Device product pose: upright, level shell with approximately twenty-five degrees of three-quarter yaw so the face, sensor array, one side ring, shell depth and both feet are clearly readable. Calm friendly cyan arch-shaped eyes; restrained cyan light and no busy animated screen. This is a precise product portrait, confident and stable, not a different device model. Horizontal 14:11 composition; subject centered, approximately 80 percent of canvas height and no more than 56 percent width; feet baseline at 90 percent height; transparent margin around all parts. Consistent soft daylight studio illumination and master materials. True transparent background, no floor, no platform, no rectangular cast shadow, no scene, no arms, no separate torso, no text, no letters, no packaging, no UI or accessories."
+      },
+      {
+        "filename": "robot/robot-auth.webp",
+        "targetSize": {
+          "width": 1000,
+          "height": 1200
+        },
+        "pose": "安静欢迎；正面至约 5° 微侧；主体端正；温和弧形眼睛；柔和低强度灯环；适合置于校园场景石台或道路前景。",
+        "anchor": {
+          "x": 0.5,
+          "baselineY": 0.91,
+          "maxSubjectHeight": 0.81,
+          "maxSubjectWidth": 0.8,
+          "origin": "normalized top-left",
+          "recommendedObjectPosition": "50% 100%"
+        },
+        "pageReuse": [
+          "12 登录页",
+          "13 注册页",
+          "14 重置密码页",
+          "忘记密码页"
+        ],
+        "prompt": "Use the approved master reference for the exact same ORULINK Buddy round desktop robot. Preserve the same pearl-white circular shell-body, circular glossy black face with pale rim, the fixed camera/small sensor/black pill slot above the face, cyan side rings, tiny unlettered lower-front blue ring mark, short central connector and two trapezoidal foot-pods. Authentication welcome pose: quietly standing, nearly front-facing with only five degrees of yaw, no dramatic tilt; gentle smiling cyan eyes and a small calm cyan smile on the existing black screen, softly illuminated rings. Friendly, dependable and welcoming; designed to overlay a bright university campus scene without depending on any fixed environment. Vertical 5:6 composition; centered complete robot, about 81 percent of canvas height, feet baseline at 91 percent height, transparent empty safety margins on every side. Same premium white material and soft cool-neutral upper-front-left daylight as the master. Truly transparent background with clean antialiased edges; no campus baked in, no stone ledge, floor, platform, shadow rectangle, text, letters, bubbles, UI or props."
+      },
+      {
+        "filename": "robot/robot-listening.webp",
+        "targetSize": {
+          "width": 1200,
+          "height": 1200
+        },
+        "pose": "认真聆听；接近正面；主体轻倾约 3°；蓝色关注双眼；屏内下方短小监听声波；侧边蓝环略亮。",
+        "anchor": {
+          "x": 0.5,
+          "baselineY": 0.9,
+          "maxSubjectHeight": 0.78,
+          "maxSubjectWidth": 0.67,
+          "origin": "normalized top-left",
+          "recommendedObjectPosition": "50% 100%",
+          "stateSwitchGroup": "voice-state-square",
+          "commonFeetBaselineRequired": true
+        },
+        "pageReuse": [
+          "10 AI 助手语音输入",
+          "01 工作台语音输入状态",
+          "全局语音面板",
+          "08 生活账本语音记账状态",
+          "09 生活日记语音记录状态"
+        ],
+        "prompt": "Use the approved ORULINK Buddy master as the exact same robot. One independent complete cutout, with the same round pearl-white shell-body, circular black face, exact fixed upper lens/sensor/pill-slot, side cyan rings, lower unlettered blue ring mark, short connector and two trapezoidal feet. Listening state: nearly frontal with a very subtle three-degree attentive shell tilt; cyan eyes focus gently forward, a compact low-amplitude listening waveform stays entirely inside the lower part of the black face display, side rings are slightly brighter. No external microphone or floating sound symbols. Square canvas EXACTLY matching the thinking and speaking sprites: horizontal center at 50 percent, feet baseline at 90 percent of height, total subject height approximately 78 percent, width no more than 67 percent; both feet planted at the same unchanged baseline. Only tilt, screen expression and light brightness may change; preserve physical scale and geometry. Same soft cool daylight and master materials. Real transparent RGBA background, clean full-body edges and margins, no floor, platform, scene, text, letters, UI, arms, separate torso or accessories."
+      },
+      {
+        "filename": "robot/robot-thinking.webp",
+        "targetSize": {
+          "width": 1200,
+          "height": 1200
+        },
+        "pose": "思考处理；接近正面；主体向画面右侧轻倾约 4°；蓝色双眼稍朝上；屏内下方三枚柔和思考点；不增加道具。",
+        "anchor": {
+          "x": 0.5,
+          "baselineY": 0.9,
+          "maxSubjectHeight": 0.78,
+          "maxSubjectWidth": 0.67,
+          "origin": "normalized top-left",
+          "recommendedObjectPosition": "50% 100%",
+          "stateSwitchGroup": "voice-state-square",
+          "commonFeetBaselineRequired": true
+        },
+        "pageReuse": [
+          "10 AI 助手处理状态",
+          "01 工作台 AI 处理状态",
+          "全局语音面板",
+          "08 生活账本语音识别处理",
+          "09 生活日记语音识别处理"
+        ],
+        "prompt": "Use the approved ORULINK Buddy master as the exact same round desktop robot. Preserve the same round pearl-white shell-body, circular glossy black face, fixed upper camera lens/small circular sensor/pill-slot, side cyan rings, tiny lower-front unlettered blue ring mark, short connector and exactly two trapezoidal foot-pods. Thinking state: almost frontal, shell tilts only four degrees toward the viewer's right, two small cyan eyes glance slightly upward with a thoughtful friendly expression, three small soft cyan thinking dots appear entirely within the lower black screen. Restrained subtle cyan rings; no question mark, light bulb, floating dots outside the face or added props. Square canvas EXACTLY matching listening and speaking sprites: horizontal center 50 percent, feet baseline 90 percent height, total subject height approximately 78 percent and width no more than 67 percent. Keep identical physical scale, screen hardware, material and foot baseline; only screen content and slight tilt change. Same soft cool-neutral master lighting. True transparent RGBA background and clean complete full-body silhouette with margins. No floor, platform, scene, words, letters, UI, arms or separate torso."
+      },
+      {
+        "filename": "robot/robot-speaking.webp",
+        "targetSize": {
+          "width": 1200,
+          "height": 1200
+        },
+        "pose": "友好回复；接近正面且主体端正；蓝色微笑双眼；面屏下方明确但适量的蓝色声音竖条／波形；不添加气泡。",
+        "anchor": {
+          "x": 0.5,
+          "baselineY": 0.9,
+          "maxSubjectHeight": 0.78,
+          "maxSubjectWidth": 0.67,
+          "origin": "normalized top-left",
+          "recommendedObjectPosition": "50% 100%",
+          "stateSwitchGroup": "voice-state-square",
+          "commonFeetBaselineRequired": true
+        },
+        "pageReuse": [
+          "10 AI 助手回复状态",
+          "01 工作台 AI 回复状态",
+          "全局语音面板",
+          "08 生活账本语音回复",
+          "09 生活日记语音回复"
+        ],
+        "prompt": "Use the approved ORULINK Buddy master as the exact same round pearl-white desktop robot. Keep the exact circular shell-body, circular glossy black screen, flush fixed camera/small circular sensor/horizontal pill-slot above it, recessed side cyan rings, small unlettered lower-front blue ring mark, short central connector and exactly two small trapezoidal white foot-pods. Speaking state: almost perfectly frontal and upright; friendly happy cyan eyes, clearly readable compact cyan voice equalizer bars or a waveform only within the lower area of the existing black screen; modest brighter blue-cyan ring light. No speech bubble or floating audio symbols. Square canvas EXACTLY matching listening and thinking sprites: horizontal center 50 percent, feet baseline 90 percent height, full subject about 78 percent height and no more than 67 percent width. Keep unchanged physical scale, camera geometry, materials, head proportions and shared foot baseline for stable UI swapping. Same upper-front-left soft cool-neutral master daylight. Truly transparent RGBA background, complete clean cutout including both feet with margins. No scene, floor, platform, cast-shadow rectangle, letters, words, UI, arms, separate torso or props."
+      }
+    ],
+    "pageReuse": {
+      "01 工作台": [
+        "robot/robot-dashboard.webp",
+        "robot/robot-device.webp",
+        "robot/robot-listening.webp",
+        "robot/robot-thinking.webp",
+        "robot/robot-speaking.webp"
+      ],
+      "02 课程与项目": [],
+      "03 待办与计划": [],
+      "04 校园日历": [],
+      "05 社团与组织": [],
+      "06 资料与成果": [],
+      "07 校园信息": [],
+      "08 生活账本": [
+        "robot/robot-listening.webp",
+        "robot/robot-thinking.webp",
+        "robot/robot-speaking.webp"
+      ],
+      "09 生活日记": [
+        "robot/robot-listening.webp",
+        "robot/robot-thinking.webp",
+        "robot/robot-speaking.webp"
+      ],
+      "10 AI 助手": [
+        "robot/robot-assistant.webp",
+        "robot/robot-listening.webp",
+        "robot/robot-thinking.webp",
+        "robot/robot-speaking.webp"
+      ],
+      "11 设备绑定": [
+        "robot/robot-device.webp"
+      ],
+      "12 登录": [
+        "robot/robot-auth.webp"
+      ],
+      "13 注册": [
+        "robot/robot-auth.webp"
+      ],
+      "14 重置密码": [
+        "robot/robot-auth.webp"
+      ],
+      "note": "08、09 的机器人状态资源是语音状态面板的可复用资产，不意味着要在当前 UI 稿每个页面新增机器人。02–09 导航中的 AI 图标由代码／图标库实现。"
+    },
+    "frontendUsage": {
+      "objectFit": "contain",
+      "defaultObjectPosition": "50% 100%",
+      "imageAspectRatio": "Use each asset's target dimensions; do not force all page illustrations to one aspect ratio.",
+      "stateSwitching": "Listening, thinking and speaking share 1200×1200 canvases, center and foot baseline. Put them in the same fixed-size container and swap the source without changing CSS size. Verify and, if needed, align the exported image canvases during QA without changing the approved robot silhouette.",
+      "campusComposition": "Robot layers remain separate from campus images. Product pose, page position and scale are controlled by React/CSS; text, bubbles, rings in the surrounding scene and interactive state labels are code elements."
+    }
+  },
+  "finalDecisions": {
+    "header": "最终将景观带压至原生画面下部约62%-89%，实际采用50%84%定位以适配11:1。",
+    "stateSprites": "3个状态保持相近正面硬件和落点，区别在屏内监听图形/思考三点/声音竖条。",
+    "dashboard": "开心双眼与小笑嘴，轻微3/4。",
+    "brand": "机身下方固定无文字蓝环标识；网页ORULINK字标由代码/SVG实现。",
+    "nativeSizePolicy": "最终WebP保持原生像素，无强制统一画布或放大。"
+  }
+}

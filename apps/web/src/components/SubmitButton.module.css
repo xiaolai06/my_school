@@ -1,0 +1,71 @@
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  height: var(--auth-submit-height, 54px);
+  border-radius: var(--radius-lg);
+  background: var(--auth-button-background, linear-gradient(115deg, #247bdc 0%, #3e5ed7 65%, #6658d5 100%));
+  color: var(--color-text-inverse);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  box-shadow: var(--auth-button-shadow, var(--shadow-primary));
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out),
+    opacity var(--duration-fast) var(--ease-out);
+}
+
+.button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: var(--auth-button-hover-shadow, 0 10px 24px rgb(43 140 255 / 0.34));
+}
+
+.button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid rgb(255 255 255 / 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+/* ── 表单提示条 ───────────────────────────────────────────────── */
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  font-size: var(--font-size-base);
+  line-height: 1.5;
+  margin-bottom: var(--space-3);
+  animation: fade-in-up var(--duration-base) var(--ease-out);
+}
+
+.alert_error {
+  background: var(--color-danger-soft);
+  color: #b91c1c;
+}
+
+.alert_success {
+  background: var(--color-success-soft);
+  color: #047857;
+}
+
+.alert_info {
+  background: var(--color-info-soft);
+  color: #1d4ed8;
+}

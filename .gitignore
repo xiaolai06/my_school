@@ -1,0 +1,38 @@
+node_modules/
+dist/
+build/
+*.tsbuildinfo
+
+# 运行期数据
+apps/server/data/
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+.env
+.env.local
+.env.*.local
+
+# 编辑器 / 系统
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# 脚本产物
+apps/web/src/assets/
+apps/web/public/orulink/
+apps/web/src/lib/assets.ts
+
+# Python 项目与本机运行数据
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.ruff_cache/
+var/
+tmp/
+output/
+.pi/
+.ruff_cache/

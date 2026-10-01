@@ -1,0 +1,46 @@
+.field { display: grid; gap: var(--auth-field-gap, 8px); min-width: 0; }
+.label { display: flex; align-items: center; color: #294663; font-size: var(--auth-label-size, 16px); font-weight: 600; line-height: 1.5; letter-spacing: .025em; }
+.field[data-layout='inline'] { grid-template-columns: var(--auth-label-width, 88px) minmax(0, 1fr); align-items: center; column-gap: 12px; }
+.field[data-layout='inline'] .label { justify-content: flex-end; white-space: nowrap; }
+.field[data-layout='inline'] .message { grid-column: 2; }
+.control {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #cfdeef;
+  border-radius: 13px;
+  background: var(--auth-input-background, rgb(255 255 255 / .68));
+  transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
+}
+.control:focus-within { border-color: #3978df; box-shadow: 0 0 0 3px rgb(57 120 223 / .12); }
+.field[data-invalid='true'] .control { border-color: var(--color-danger); }
+.field[data-invalid='true'] .control:focus-within { box-shadow: 0 0 0 3px rgb(220 38 38 / .10); }
+.icon { display: flex; align-items: center; padding-left: 16px; color: var(--auth-input-icon, #7a94b4); pointer-events: none; flex-shrink: 0; }
+.control:focus-within .icon { color: #306bd0; }
+.field[data-invalid='true'] .icon { color: var(--color-danger); }
+.input { flex: 1; min-width: 0; width: 100%; height: var(--auth-input-height, 50px); padding: 0 14px; border: 0; border-radius: 0; outline: none; box-shadow: none; background: transparent; font-size: 16px; color: #233f61; }
+.input::placeholder { color: #8398b2; }
+/* 输入的焦点只由外层 control 表达；覆盖全局 :focus-visible，消除双层边框。 */
+.control .input:focus,
+.control .input:focus-visible { outline: none; outline-offset: 0; box-shadow: none; border: 0; border-radius: 0; background: transparent; }
+.input:-webkit-autofill,
+.input:-webkit-autofill:hover,
+.input:-webkit-autofill:focus,
+.input:-webkit-autofill:active { -webkit-text-fill-color: #233f61; -webkit-background-clip: text; background-color: transparent; transition: background-color 9999s ease-out 0s; caret-color: #233f61; }
+.addon { display: flex; align-items: center; padding-right: 5px; flex-shrink: 0; }
+.iconButton { display: grid; place-items: center; width: var(--auth-eye-size, 44px); height: var(--auth-eye-size, 44px); border-radius: 9px; color: var(--auth-input-icon, #7a94b4); }
+.iconButton:hover, .iconButton:focus-visible { outline: none; color: #306bd0; background: #e6efff; }
+.message { font-size: 13px; line-height: 19px; color: var(--color-danger); }
+.field:not([data-invalid='true']) .message { color: #61758c; }
+@media (max-width: 1400px) {
+  .input { font-size: 15px; }
+}
+@media (max-width: 540px) {
+  .field[data-layout='inline'] { grid-template-columns: 1fr; }
+  .field[data-layout='inline'] .label { justify-content: flex-start; }
+  .field[data-layout='inline'] .message { grid-column: 1; }
+  .input { font-size: 16px; padding-inline: 11px; }
+  .icon { padding-left: 12px; }
+  .message { font-size: 12px; line-height: 18px; }
+}
