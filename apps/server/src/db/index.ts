@@ -1,68 +1,63 @@
 import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DatabaseSync } from 'node:sqlite';
+import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 
 import { config } from '../env.js';
 import { logger } from '../lib/logger.js';
 
-/**
- * SQLite 访问层。
- *
- * 选型：`node:sqlite`（Node 22.5+ 内置，Node 24 已稳定）。
- * 相比 better-sqlite3 的核心优势是**零原生依赖** —— 不需要 node-gyp 编译，
- * 在 Windows / CI 上不会因缺 Python 或 MSVC 而安装失败。
- *
- * 该模块的 API 与 better-sqlite3 基本一致，后续若要换 PostgreSQL，
- * 只需替换本文件与各 repository 的实现。
- */
+/** 可注入的数据访问接口；测试与生产使用同一份 SQL 和事务实现。 */
+export interface DatabaseAccess {
+  getDb(): DatabaseSync;
+  queryOne<T>(sql: string, ...params: SQLInputValue[]): T | undefined;
+  execute(sql: string, ...params: SQLInputValue[]): number;
+  /** 回调必须同步完成，不能在 SQLite 事务中 await。 */
+  withTransaction<T>(fn: () => T): T;
+}
 
-let instance: DatabaseSync | null = null;
-
-/** 定位 schema.sql —— 兼容 tsx 直跑 src/ 与编译后 dist/ 两种情况。 */
+/** 兼容 src/ 与构建后的 dist/；schema.sql 由 copy-assets.mjs 随构建复制。 */
 function readSchema(): string {
-  // 兼容两种运行形态：
-  //   tsx 直跑 src/db/index.ts  → src/db/schema.sql
-  //   编译后运行 dist/db/index.js → dist/db/schema.sql（由 scripts/copy-assets.mjs 复制）
   const candidates = [
     new URL('./schema.sql', import.meta.url),
-    new URL('../db/schema.sql', import.meta.url),
     new URL('../../src/db/schema.sql', import.meta.url),
   ];
-
   const tried: string[] = [];
   for (const url of candidates) {
     tried.push(fileURLToPath(url));
     try {
       return readFileSync(url, 'utf8');
     } catch {
-      // 试下一个候选路径
+      // 尝试源文件回退路径。
     }
   }
-
-  // 把尝试过的路径全部列出，避免「找不到文件」这类问题无从排查
-  throw new Error(
-    `找不到 schema.sql，无法初始化数据库表结构。\n已尝试以下路径：\n  ${tried.join('\n  ')}\n` +
-      '若从 dist 运行，请确认构建时执行过 copy-assets（npm run build 已包含该步骤）。',
-  );
+  throw new Error(`找不到 schema.sql，已尝试：\n  ${tried.join('\n  ')}\n请先执行 npm run build。`);
 }
 
+/** 打开并初始化一个独立连接。调用者负责关闭；:memory: 不创建任何文件。 */
+export function openDatabase(file: string): DatabaseSync {
+  if (file !== ':memory:') mkdirSync(dirname(file), { recursive: true });
+  const db = new DatabaseSync(file);
+  try {
+    db.exec('PRAGMA journal_mode = WAL;');
+    db.exec('PRAGMA foreign_keys = ON;');
+    db.exec('PRAGMA busy_timeout = 5000;');
+    db.exec(readSchema());
+    return db;
+  } catch (error) {
+    db.close();
+    throw error;
+  }
+}
+
+let instance: DatabaseSync | null = null;
+
+/** 默认连接仍然惰性打开，import 不会创建开发数据库。 */
 export function getDb(): DatabaseSync {
-  if (instance) return instance;
-
-  mkdirSync(dirname(config.databaseFile), { recursive: true });
-
-  const db = new DatabaseSync(config.databaseFile);
-
-  // WAL 提升并发读性能；foreign_keys 保证级联删除生效
-  db.exec('PRAGMA journal_mode = WAL;');
-  db.exec('PRAGMA foreign_keys = ON;');
-  db.exec('PRAGMA busy_timeout = 5000;');
-  db.exec(readSchema());
-
-  logger.info('数据库已就绪', { file: config.databaseFile });
-  instance = db;
-  return db;
+  if (!instance) {
+    instance = openDatabase(config.databaseFile);
+    logger.info('数据库已就绪', { file: config.databaseFile });
+  }
+  return instance;
 }
 
 export function closeDb(): void {
@@ -71,71 +66,72 @@ export function closeDb(): void {
   instance = null;
 }
 
-/**
- * 事务包装。node:sqlite 没有内置的 transaction() 辅助方法，这里手写。
- * 嵌套调用时复用外层事务，避免 SQLite 不支持的 SAVEPOINT 嵌套语义问题。
- */
-let txDepth = 0;
+// 按连接而非进程记录嵌套深度；两个独立测试库不能相互“借用”事务。
+const transactionDepth = new WeakMap<DatabaseSync, number>();
 
-export function withTransaction<T>(fn: () => T): T {
-  const db = getDb();
-  if (txDepth > 0) return fn();
+/** 将连接绑定为一个实例，无需修改全局 singleton 来隔离测试。 */
+export function createDatabaseAccess(connection: DatabaseSync | (() => DatabaseSync)): DatabaseAccess {
+  const resolveDb = typeof connection === 'function' ? connection : () => connection;
 
-  db.exec('BEGIN');
-  txDepth += 1;
-  try {
-    const result = fn();
-    db.exec('COMMIT');
-    return result;
-  } catch (error) {
-    try {
-      db.exec('ROLLBACK');
-    } catch (rollbackError) {
-      logger.error('事务回滚失败', { error: String(rollbackError) });
-    }
-    throw error;
-  } finally {
-    txDepth -= 1;
+  function queryOne<T>(sql: string, ...params: SQLInputValue[]): T | undefined {
+    return resolveDb().prepare(sql).get(...params) as T | undefined;
   }
+
+  function execute(sql: string, ...params: SQLInputValue[]): number {
+    return Number(resolveDb().prepare(sql).run(...params).changes);
+  }
+
+  function withTransaction<T>(fn: () => T): T {
+    const db = resolveDb();
+    const depth = transactionDepth.get(db) ?? 0;
+    const savepoint = `orulink_tx_${depth}`;
+    db.exec(depth === 0 ? 'BEGIN IMMEDIATE' : `SAVEPOINT ${savepoint}`);
+    transactionDepth.set(db, depth + 1);
+    try {
+      const result = fn();
+      if (result && typeof (result as { then?: unknown }).then === 'function') {
+        throw new TypeError('withTransaction 回调必须同步完成，不能返回 Promise');
+      }
+      db.exec(depth === 0 ? 'COMMIT' : `RELEASE SAVEPOINT ${savepoint}`);
+      return result;
+    } catch (error) {
+      try {
+        if (depth === 0) {
+          db.exec('ROLLBACK');
+        } else {
+          db.exec(`ROLLBACK TO SAVEPOINT ${savepoint}; RELEASE SAVEPOINT ${savepoint}`);
+        }
+      } catch (rollbackError) {
+        logger.error('事务回滚失败', { error: String(rollbackError) });
+      }
+      throw error;
+    } finally {
+      if (depth === 0) transactionDepth.delete(db);
+      else transactionDepth.set(db, depth);
+    }
+  }
+
+  return { getDb: resolveDb, queryOne, execute, withTransaction };
 }
 
-/** 便捷查询：返回首行或 undefined。 */
-export function queryOne<T>(sql: string, ...params: unknown[]): T | undefined {
-  return getDb()
-    .prepare(sql)
-    .get(...(params as never[])) as T | undefined;
-}
+/** 保持原有路由 / seed / 脚本的导出 API，不需要改调用方。 */
+export const defaultDatabase = createDatabaseAccess(getDb);
+export const { queryOne, execute, withTransaction } = defaultDatabase;
 
-/** 便捷写入。返回受影响行数，供「条件更新 + 判断是否命中」的场景使用。 */
-export function execute(sql: string, ...params: unknown[]): number {
-  const result = getDb()
-    .prepare(sql)
-    .run(...(params as never[]));
-  return Number(result.changes);
-}
+/** 清理过期数据；时间与连接可注入，边界测试不需要 sleep 或开发库。 */
+export function purgeExpired(
+  database: DatabaseAccess = defaultDatabase,
+  options: { now?: number; authEventRetentionDays?: number } = {},
+): { codes: number; refreshTokens: number; authEvents: number } {
+  const now = options.now ?? Date.now();
+  const timestamp = new Date(now).toISOString();
+  const retentionDays = Math.max(1, options.authEventRetentionDays ?? config.security.authEventRetentionDays);
+  // 库里的时间都是 ISO（含 T/Z），不要与 SQLite datetime() 的空格格式作字符串比较。
+  const auditCutoff = new Date(now - retentionDays * 86_400_000).toISOString();
 
-/**
- * 清理已过期的验证码与 refresh token，以及超期保留的审计日志。
- *
- * 属于纯 DB 维护职责，因此放在数据访问层而非业务 repository。
- * 由 index.ts 的定时任务周期性调用（默认每小时一次）。
- *
- * 每项直接取 DELETE 的 changes 计数，不再额外跑一次 SELECT —— 后者是纯浪费的全表扫描。
- */
-export function purgeExpired(): { codes: number; refreshTokens: number; authEvents: number } {
-  const timestamp = new Date().toISOString();
-
-  // 两张表的 expires_at 均有索引，走的是索引范围删除
-  const codes = execute('DELETE FROM verification_codes WHERE expires_at < ?', timestamp);
-  const refreshTokens = execute('DELETE FROM refresh_tokens WHERE expires_at < ?', timestamp);
-
-  // auth_events 只增不减，没有保留策略会无限膨胀；按天滚动删除。
-  // 用 datetime(?, ?) 在 SQL 侧算阈值，避免把本地时区带进比较。
-  const authEvents = execute(
-    `DELETE FROM auth_events
-      WHERE created_at < datetime('now', ?)`,
-    `-${Math.max(1, config.security.authEventRetentionDays)} days`,
-  );
-
-  return { codes, refreshTokens, authEvents };
+  return database.withTransaction(() => ({
+    codes: database.execute('DELETE FROM verification_codes WHERE expires_at <= ?', timestamp),
+    refreshTokens: database.execute('DELETE FROM refresh_tokens WHERE expires_at <= ?', timestamp),
+    authEvents: database.execute('DELETE FROM auth_events WHERE created_at < ?', auditCutoff),
+  }));
 }

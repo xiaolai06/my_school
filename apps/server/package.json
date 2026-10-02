@@ -9,7 +9,10 @@
     "build": "tsc -p tsconfig.json && node scripts/copy-assets.mjs",
     "start": "node dist/index.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "node --import tsx --test \"src/**/*.test.ts\"",
+    "pretest": "npm run build -w @orulink/shared",
+    "test": "node scripts/test.mjs",
+    "pretest:coverage": "npm run build -w @orulink/shared",
+    "test:coverage": "node scripts/test.mjs --experimental-test-coverage",
     "seed": "tsx src/db/seed.ts"
   },
   "dependencies": {

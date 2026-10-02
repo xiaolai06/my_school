@@ -12,7 +12,8 @@
  *   否则通用限流会在流程中途触发，导致后半段用例报 429 而失败。
  *   登录/发码等专用限流不受影响，它们有独立的分桶。
  *
- * 用法: npx tsx scripts/e2e-auth.ts
+ * 推荐: npm run test:e2e:isolated（自动启动随机端口 + 内存库，无需改 .env）
+ * 对已有服务: npx tsx scripts/e2e-auth.ts
  */
 import assert from 'node:assert/strict';
 
@@ -104,10 +105,17 @@ async function cleanupCreatedAccounts(): Promise<void> {
   try {
     const { DatabaseSync } = await import('node:sqlite');
     const { config } = await import('../apps/server/src/env.js');
-    const db = new DatabaseSync(config.databaseFile);
-    const del = db.prepare('DELETE FROM users WHERE student_no = ?');
-    for (const no of createdAccounts) del.run(no);
-    db.close();
+    const sharedMemory = process.env.E2E_IN_PROCESS === '1' && config.databaseFile === ':memory:';
+    const db = sharedMemory
+      ? (await import('../apps/server/src/db/index.js')).getDb()
+      : new DatabaseSync(config.databaseFile);
+    try {
+      db.exec('PRAGMA foreign_keys = ON');
+      const del = db.prepare('DELETE FROM users WHERE student_no = ?');
+      for (const no of createdAccounts) del.run(no);
+    } finally {
+      if (!sharedMemory) db.close();
+    }
     console.log(`\n已清理本次创建的 ${createdAccounts.length} 个测试账号。`);
   } catch (error) {
     console.log(`\n清理测试账号失败（不影响测试结论）：${String(error)}`);
@@ -461,8 +469,7 @@ await check('并发刷新同一令牌时仅一个请求能轮换', async () => {
   const rt = jar2.get('orulink_rt');
   assert.ok(rt, '未取得 refresh token');
 
-  // 服务端对 refresh token 轮换，重放检测必须在事务内收敛。
-  // 修复前是「先 SELECT 再 UPDATE」，8 个并发会全部轮换成功。
+  // 同一旧令牌同时提交，至多一个后继会话；宽容竞态不能误吊销胜出会话。
   const results = await Promise.all(
     Array.from({ length: 8 }, () =>
       call('/api/auth/refresh', {
@@ -484,7 +491,16 @@ await check('并发刷新同一令牌时仅一个请求能轮换', async () => {
   const accessToken = winners[0]?.body?.data?.accessToken;
   assert.ok(accessToken, '胜出请求未返回 access token');
   const me = await call('/api/auth/me', { headers: { Authorization: `Bearer ${accessToken}` } });
-  assert.equal(me.status, 200, `并发刷新后胜出者的会话应仍然有效，实际 ${me.status}`);
+  assert.equal(me.status, 200, `并发刷新后 access token 应有效，实际 ${me.status}`);
+  // /me 只验证独立的 access token，不能证明 refresh token 没被误吊销。
+  // 必须拿胜出响应的新 Cookie 实际再刷新一次。
+  const winner = winners[0];
+  assert.ok(winner);
+  const winnerJar = new CookieJar();
+  winnerJar.capture(winner.response);
+  assert.ok(winnerJar.get('orulink_rt'), '胜出请求未设置新 refresh Cookie');
+  const renewed = await call('/api/auth/refresh', { method: 'POST', jar: winnerJar });
+  assert.equal(renewed.status, 200, '宽容窗口内胜出 refresh 会话不能被误吊销');
 });
 
 // 本用例故意把请求量打到登录限流阈值以上，放在最后以免影响前面的用例。
@@ -507,11 +523,11 @@ await check('伪造 X-Forwarded-For 不能绕过限流', async () => {
       }).then((r) => r.status),
     ),
   );
-  const limited = statuses.filter((s) => s === 429).length;
-  assert.ok(
-    limited > 0,
-    `${attempts} 次携带不同伪造 XFF 的登录全部未被限流（状态码：${statuses.join(',')}）`,
-  );
+  // 避免通用限流先耗尽而形成假阳性：应恰好有 authMax 次正常凭证校验。
+  assert.equal(statuses.filter((s) => s === 400).length, authMax,
+    `应由登录限流拦截而非通用限流（状态码：${statuses.join(',')}）`);
+  assert.equal(statuses.filter((s) => s === 429).length, attempts - authMax,
+    `伪造 XFF 不应改变登录桶计数（状态码：${statuses.join(',')}）`);
 });
 
 console.log(`\n${'─'.repeat(46)}`);
@@ -521,4 +537,5 @@ console.log('─'.repeat(46));
 // 无论成败都清理本次创建的账号，避免污染开发数据库
 await cleanupCreatedAccounts();
 
-process.exit(failed === 0 ? 0 : 1);
+// 隔离 runner 需要 await 本模块后关闭服务器和内存库，不要直接 process.exit。
+process.exitCode = failed === 0 ? 0 : 1;

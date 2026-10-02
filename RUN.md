@@ -117,11 +117,22 @@ npm run preview -w @orulink/web
 
 `npm start` 启动业务后端，不启动机器人。预览仍需后端 API；生产部署另行配置同源 API、HTTPS、Cookie 和静态缓存。
 
-仓库原有测试命令保留：`npm test`、`npm run test:contract`、`npm run test:e2e`、`npm run test:render`；后两项分别需要后端、前端运行。本次未执行这些测试；不要把历史通过数量视作本次结果。
+认证审查后已补齐 service / repository / 数据访问层测试。细节、当前验证结果和隔离规则见 [TESTING.md](docs/TESTING.md)。原有 `test:e2e` 与 `test:render` 仍保留，分别需要已有后端和前端服务。
 
-### 6.1 运行 e2e 前必须调高通用限流
+### 6.1 推荐：无需服务的隔离测试
 
-`npm run test:e2e`（`scripts/e2e-auth.ts`）会发出百来个请求，其中还包含两项**故意触发限流**的用例。因此被测后端的 `.env` 需将通用限流阈值开大，否则流程中途就会报 429：
+```powershell
+npm test
+npm run test:coverage
+npm run test:e2e:isolated
+npm run test:contract
+```
+
+`npm test` 与 coverage 每个用例使用独立内存 SQLite，不读 `.env`。隔离 E2E 自动监听随机回环端口，测试结束后释放内存库与服务；不修改开发限流、不碰开发数据，不启动机器人。
+
+### 6.2 对已有服务运行 E2E
+
+`npm run test:e2e`（`scripts/e2e-auth.ts`）保留手工联调方式。全流程请求会超过默认的通用限流，且包含故意触发登录限流的用例；被测后端需开大通用配额，否则会报 429：
 
 ```dotenv
 RATE_LIMIT_MAX=100000
@@ -131,6 +142,10 @@ RATE_LIMIT_AUTH_MAX=10      # 登录专用配额；e2e 会按此值推导探测�
 登录 / 发码等专用限流有独立分桶，不受影响。调高 `RATE_LIMIT_MAX` 仅用于本机测试，生产环境应保留较小值。
 
 ## 7. 常见问题
+
+### robot-app 目录拒绝访问
+
+当前普通终端无法读取或修改其 ACL，不能据此认为目录是空的。不要删除、重建或重复 `app init`。先查看 [权限恢复说明](docs/TESTING.md#2-robot-app-权限问题)，使用 `scripts/repair-robot-app-permissions.ps1 -WhatIf -Repair -TakeOwnership` 预演，实际修复必须在管理员 PowerShell 中执行。工具只修复该目录，不递归改子项或运行硬件示例。
 
 ### 素材同步失败 / 图片 404
 

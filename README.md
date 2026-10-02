@@ -61,9 +61,11 @@ Python 项目不属于 npm workspace；自己的项目代码不放进 Conda/site
 | `npm run assets:legacy` | 旧素材处理工具；不再是当前 Web 的前置步骤 |
 | `npm run typecheck` | shared/server/web/scripts 类型检查 |
 | `npm run build` | 编译 shared/server，构建 Web，并自动同步新素材 |
+| `npm test` / `npm run test:coverage` | 独立内存库的认证测试 / 覆盖率报告 |
+| `npm run test:e2e:isolated` | 自动启动随机端口与内存库的 HTTP 回归测试 |
 | `npm start` | 启动已编译的业务后端 |
 
-本次类型检查、构建及 Python 语法编译通过；未运行测试、浏览器检查、服务或真机操作。连接服务启动方法见 [RUN.md](RUN.md) 和其项目 README。
+认证审查后已补齐 service / repository / DB 测试，验证结果与隔离规则见 [TESTING.md](docs/TESTING.md)。测试不依赖 `.env`，不接触开发数据库、不启动机器人。`robot-app` 目录当前权限被系统拒绝，管理员恢复步骤也在该文档中；不要删除或重建。连接服务启动方法见 [RUN.md](RUN.md) 和其项目 README。
 
 ## 今天及下一步
 
@@ -76,6 +78,7 @@ Python 项目不属于 npm workspace；自己的项目代码不放进 Conda/site
 - [运行手册](RUN.md)：命令、目录、服务边界。
 - [SDK 兼容性登记](docs/SDK_COMPATIBILITY.md)：环境、实际 manifest、Runtime/真机待补证据。
 - [API 文档](docs/API.md)：现有认证 API。
+- [认证测试与权限恢复](docs/TESTING.md)：测试隔离、覆盖范围、当前验证结果与管理员权限修复工具。
 - [UI 页面说明](UI/README.md)：14 张页面截图。
 - [新资源包说明](UI/access/README.txt)：11 张正式图和 3 张 Master 参考。
 - [新资源预览指南](UI/access/ORULINK-assets-guide.html)：逐页复用与裁切规则。

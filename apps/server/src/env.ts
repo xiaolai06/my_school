@@ -23,7 +23,8 @@ function locateEnvFile(): string | null {
   return candidates.find((path) => existsSync(path)) ?? null;
 }
 
-const envFile = locateEnvFile();
+// 测试配置只来自测试 runner，不读本机 .env，避免依赖开发凭证和生产配置。
+const envFile = process.env.NODE_ENV === 'test' ? null : locateEnvFile();
 if (envFile) dotenv.config({ path: envFile });
 
 function required(key: string, fallback?: string): string {
@@ -106,7 +107,10 @@ export const config = {
   host: readString('HOST', '127.0.0.1'),
   port: readInt('PORT', 3080),
 
-  databaseFile: resolve(SERVER_ROOT, readString('DATABASE_FILE', './data/orulink.sqlite')),
+  databaseFile: (() => {
+    const file = readString('DATABASE_FILE', './data/orulink.sqlite');
+    return file === ':memory:' ? file : resolve(SERVER_ROOT, file);
+  })(),
 
   jwt: {
     accessSecret,
