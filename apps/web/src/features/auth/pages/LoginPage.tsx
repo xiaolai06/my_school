@@ -41,8 +41,9 @@ export function LoginPage() {
   const [touched, setTouched] = useState(false);
 
   const action = useCallback(
-    async (input: { identifier: string; password: string; rememberMe: boolean }) => {
-      const session = await authApi.login(input);
+    async (input: { identifier: string; password: string; rememberMe: boolean }, signal: AbortSignal) => {
+      const session = await authApi.login(input, signal);
+      signal.throwIfAborted();
       acceptSession(session);
       navigate(destination, { replace: true });
     },

@@ -128,7 +128,7 @@ export function createAuthService(
 
   function persistRefreshToken(tokens: IssuedTokens, userId: string, ctx: RequestContext): void {
     repo.insertRefreshToken({
-      userId, jti: tokens.refreshJti, token: tokens.refreshToken,
+      userId, sessionId: tokens.sessionId, jti: tokens.refreshJti, token: tokens.refreshToken,
       expiresAt: new Date(tokens.refreshExpiresAt), userAgent: ctx.userAgent, ipAddress: ctx.ipAddress,
     });
   }
@@ -199,9 +199,9 @@ export function createAuthService(
     const user = repo.findUserById(payload.sub);
     if (!user) throw new ApiError('TOKEN_INVALID');
     assertActive(user);
-    const tokens = dependencies.issueTokens({ id: user.id, studentNo: user.student_no, email: user.email });
+    const tokens = dependencies.issueTokens({ id: user.id, studentNo: user.student_no, email: user.email }, payload.sessionId);
     const outcome = repo.rotateRefreshToken({
-      userId: user.id, oldJti: payload.jti, newJti: tokens.refreshJti, newToken: tokens.refreshToken,
+      userId: user.id, sessionId: tokens.sessionId, oldJti: payload.jti, newJti: tokens.refreshJti, newToken: tokens.refreshToken,
       expiresAt: new Date(tokens.refreshExpiresAt), userAgent: ctx.userAgent, ipAddress: ctx.ipAddress,
     });
     if (outcome === 'missing') {
@@ -235,6 +235,7 @@ export function createAuthService(
       throw error;
     }
     repo.revokeRefreshToken(payload.jti);
+    if (payload.sessionId) repo.revokeAuthSession(payload.sessionId);
     repo.recordAuthEvent({
       userId: payload.sub, event: 'logout', identifier: null, outcome: 'success',
       ipAddress: ctx.ipAddress, userAgent: ctx.userAgent,

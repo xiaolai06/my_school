@@ -8,13 +8,13 @@ import { apiRequest, refreshSession, type RefreshedSession } from '@/lib/http';
 export type SessionResult = RefreshedSession;
 
 export const authApi = {
-  register(input: RegisterInput): Promise<SessionResult> {
+  register(input: RegisterInput, signal?: AbortSignal): Promise<SessionResult> {
     // 注册固定使用长生命周期会话：用户刚完成注册，理应保持登录
-    return apiRequest<SessionResult>('/api/auth/register', { method: 'POST', body: input });
+    return apiRequest<SessionResult>('/api/auth/register', { method: 'POST', body: input, signal, skipProactiveRefresh: true, skipAuthRetry: true });
   },
 
-  login(input: LoginInput): Promise<SessionResult> {
-    return apiRequest<SessionResult>('/api/auth/login', { method: 'POST', body: input });
+  login(input: LoginInput, signal?: AbortSignal): Promise<SessionResult> {
+    return apiRequest<SessionResult>('/api/auth/login', { method: 'POST', body: input, signal, skipProactiveRefresh: true, skipAuthRetry: true });
   },
 
   /**
@@ -31,12 +31,12 @@ export const authApi = {
     return apiRequest<{ loggedOut: boolean }>('/api/auth/logout', { method: 'POST' });
   },
 
-  sendResetCode(input: SendResetCodeInput): Promise<{ devCode?: string; cooldownSeconds: number }> {
-    return apiRequest('/api/auth/forgot-password/code', { method: 'POST', body: input });
+  sendResetCode(input: SendResetCodeInput, signal?: AbortSignal): Promise<{ devCode?: string; cooldownSeconds: number }> {
+    return apiRequest('/api/auth/forgot-password/code', { method: 'POST', body: input, signal, skipProactiveRefresh: true, skipAuthRetry: true });
   },
 
-  resetPassword(input: ResetPasswordInput): Promise<SessionResult & { passwordReset: boolean }> {
-    return apiRequest('/api/auth/reset-password', { method: 'POST', body: input });
+  resetPassword(input: ResetPasswordInput, signal?: AbortSignal): Promise<SessionResult & { passwordReset: boolean }> {
+    return apiRequest('/api/auth/reset-password', { method: 'POST', body: input, signal, skipProactiveRefresh: true, skipAuthRetry: true });
   },
 
   me(): Promise<{ user: PublicUser }> {

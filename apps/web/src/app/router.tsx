@@ -7,24 +7,28 @@ import { NotFoundPage } from './pages/NotFoundPage';
 import { AppShell } from './AppShell';
 import { GuestOnly, RequireAuth, RootRedirect } from './AuthRoutes';
 import { navigation } from './navigation';
+import { loadPageModule } from './pageModules';
+import { RouteErrorPage, RouteLoadingPage } from './pages/RouteErrorPage';
 
 export const router = createBrowserRouter([
-  { path: '/', element: <RootRedirect /> },
-  { element: <GuestOnly />, children: [
+  { path: '/', element: <RootRedirect />, errorElement: <RouteErrorPage /> },
+  { element: <GuestOnly />, errorElement: <RouteErrorPage />, children: [
     { path: '/login', element: <LoginPage /> },
     { path: '/register', element: <RegisterPage /> },
     { path: '/reset-password', element: <ResetPasswordPage /> },
   ] },
-  { element: <RequireAuth />, children: [
-    { path: '/app', element: <AppShell />, children: [
-      { index: true, lazy: async () => ({ Component: (await import('@/features/dashboard/DashboardPage')).DashboardPage }) },
+  { element: <RequireAuth />, errorElement: <RouteErrorPage />, children: [
+    { path: '/app', element: <AppShell />, errorElement: <RouteErrorPage />, children: [
+      { index: true, errorElement: <RouteErrorPage />, hydrateFallbackElement: <RouteLoadingPage />, lazy: () => loadPageModule('/app') },
       { path: 'dashboard', element: <Navigate to="/app" replace /> },
       ...navigation.filter((item) => item.path !== '/app').map((item) => ({
         path: item.path.slice('/app/'.length),
-        lazy: async () => ({ Component: (await import('./pages/FeaturePage')).FeaturePage }),
+        errorElement: <RouteErrorPage />,
+        hydrateFallbackElement: <RouteLoadingPage />,
+        lazy: () => loadPageModule(item.path),
       })),
-      { path: '*', lazy: async () => ({ Component: (await import('./pages/FeaturePage')).FeaturePage }) },
+      { path: '*', errorElement: <RouteErrorPage />, hydrateFallbackElement: <RouteLoadingPage />, lazy: async () => ({ Component: (await import('./pages/FeaturePage')).FeaturePage }) },
     ] },
   ] },
-  { path: '*', element: <NotFoundPage /> },
+  { path: '*', element: <NotFoundPage />, errorElement: <RouteErrorPage /> },
 ]);

@@ -28,29 +28,34 @@ export interface UseAsyncSubmit<TInput> extends SubmitState {
 const IDLE: SubmitState = { submitting: false, formError: null, fieldErrors: {} };
 
 export function useAsyncSubmit<TInput>(
-  action: (input: TInput) => Promise<void>,
+  action: (input: TInput, signal: AbortSignal) => Promise<void>,
 ): UseAsyncSubmit<TInput> {
   const [state, setState] = useState<SubmitState>(IDLE);
   // 防止组件卸载后 setState 造成的内存泄漏与警告。
   // 必须真的有 cleanup 把 alive 置为 false —— 之前这里只有 ref 初始化，
   // 全文没有任何 useEffect，守卫形同虚设，提交中跳转路由照样会 setState。
   const alive = useRef(true);
+  const pending = useRef<AbortController | null>(null);
 
   useEffect(() => {
     alive.current = true;
     return () => {
       alive.current = false;
+      pending.current?.abort();
     };
   }, []);
 
   const submit = useCallback(
     async (input: TInput) => {
+      if (pending.current || !alive.current) return;
+      const controller = new AbortController();
+      pending.current = controller;
       setState({ submitting: true, formError: null, fieldErrors: {} });
       try {
-        await action(input);
+        await action(input, controller.signal);
         if (alive.current) setState(IDLE);
       } catch (error) {
-        if (!alive.current) return;
+        if (!alive.current || controller.signal.aborted) return;
         if (error instanceof ApiRequestError) {
           setState({
             submitting: false,
@@ -64,6 +69,8 @@ export function useAsyncSubmit<TInput>(
             fieldErrors: {},
           });
         }
+      } finally {
+        if (pending.current === controller) pending.current = null;
       }
     },
     [action],

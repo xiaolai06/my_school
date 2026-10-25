@@ -1,0 +1,7 @@
+{
+  "include": ["apps/robot-connector/src", "apps/robot-app-managed"],
+  "extraPaths": ["apps/robot-connector/src"],
+  "pythonVersion": "3.11",
+  "venvPath": "C:/Users/win11/anaconda3/envs",
+  "venv": "watcherobot"
+}

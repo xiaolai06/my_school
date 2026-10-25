@@ -1,0 +1,14 @@
+.editor { gap: 24px; }
+.fields { display: grid; gap: 24px; border: 0; margin: 0; padding: 0; min-width: 0; }
+.field { display: grid; gap: 10px; min-width: 0; font-size: 15px; font-weight: 550; color: #35536f; }
+.typeRow, .timeRow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; min-width: 0; }
+.typeRow:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
+.options { display: flex; flex-wrap: wrap; gap: 14px 28px; padding: 4px 0; }
+.options label { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; min-height: 30px; }
+.options input { width: 18px; height: 18px; flex-shrink: 0; margin: 0; accent-color: #3977b7; }
+.timeRow { padding-top: 22px; border-top: 1px solid var(--ui-divider); }
+.editor textarea { min-height: 90px; }
+.footer { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-top: 18px; border-top: 1px solid var(--ui-divider); }
+.footer p { font-size: 14px; color: #62778e; }
+.footer > button { min-width: 136px; min-height: 44px; }
+@media (max-width: 640px) { .fields { gap: 22px; }.typeRow, .timeRow { grid-template-columns: minmax(0, 1fr); gap: 22px; }.footer { gap: 12px; }.footer > button { min-width: 120px; } }

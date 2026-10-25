@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 
 import jwt from 'jsonwebtoken';
 
@@ -19,15 +19,18 @@ export interface AccessTokenPayload {
   studentNo: string;
   email: string;
   typ: 'access';
+  sessionId?: string;
 }
 
 export interface RefreshTokenPayload {
   sub: string;
   jti: string;
   typ: 'refresh';
+  sessionId?: string;
 }
 
 export interface IssuedTokens {
+  sessionId?: string;
   accessToken: string;
   accessExpiresAt: number;
   refreshToken: string;
@@ -82,11 +85,11 @@ export function issueTokens(user: {
   id: string;
   studentNo: string;
   email: string;
-}): IssuedTokens {
-  const access = signAccess({ sub: user.id, studentNo: user.studentNo, email: user.email });
+}, sessionId: string = randomUUID()): IssuedTokens {
+  const access = signAccess({ sub: user.id, studentNo: user.studentNo, email: user.email, sessionId });
 
   const jti = randomBytes(16).toString('base64url');
-  const refreshToken = jwt.sign({ sub: user.id, jti, typ: 'refresh' } satisfies RefreshTokenPayload, config.jwt.refreshSecret, {
+  const refreshToken = jwt.sign({ sub: user.id, jti, typ: 'refresh', sessionId } satisfies RefreshTokenPayload, config.jwt.refreshSecret, {
     algorithm: 'HS256',
     expiresIn: ttlToSeconds(config.jwt.refreshTtl),
     issuer: config.jwt.issuer,
@@ -94,6 +97,7 @@ export function issueTokens(user: {
   });
 
   return {
+    sessionId,
     accessToken: access.token,
     accessExpiresAt: access.expiresAt,
     refreshToken,

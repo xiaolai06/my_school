@@ -19,6 +19,11 @@
   --color-surface-muted: #f8fafc;
   --color-border: #e2e8f0;
   --color-border-strong: #cbd5e1;
+  --ui-divider: #dfebfa;
+  --ui-control-line: #bdd6f2;
+  --ui-control-focus: #6599ca;
+  --ui-control-size: 44px;
+  --ui-control-text: 15px;
 
   /* ── 文字 ─────────────────────────────────────────────────── */
   --color-text: #0f172a;
@@ -64,9 +69,9 @@
   --space-16: 64px;
 
   /* ── 字体 ─────────────────────────────────────────────────── */
-  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
-    'Hiragino Sans GB', 'Microsoft YaHei', 'Source Han Sans SC', 'Noto Sans CJK SC',
-    Roboto, Helvetica, Arial, sans-serif;
+  --font-sans: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC',
+    'Source Han Sans SC', 'Hiragino Sans GB', -apple-system, BlinkMacSystemFont,
+    'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --font-size-xs: 12px;
   --font-size-sm: 13px;
   --font-size-base: 14px;

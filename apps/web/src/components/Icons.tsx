@@ -8,6 +8,10 @@ import type { SVGProps } from 'react';
 
 type IconProps = SVGProps<SVGSVGElement> & { size?: number };
 
+export const IconTrash = (props: IconProps) => <Base {...props}>
+  <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" />
+</Base>;
+
 function Base({ size = 20, children, ...rest }: IconProps & { children: React.ReactNode }) {
   return (
     <svg

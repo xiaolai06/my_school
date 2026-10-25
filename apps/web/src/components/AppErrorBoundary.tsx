@@ -26,7 +26,8 @@ export class AppErrorBoundary extends Component<Props, State> {
   }
 
   private readonly handleReset = (): void => {
-    this.setState({ error: null });
+    // 重新取得页面及依赖，避免在同一份损坏的模块状态上再次渲染。
+    window.location.reload();
   };
 
   override render(): ReactNode {
@@ -47,7 +48,9 @@ export class AppErrorBoundary extends Component<Props, State> {
         }}
       >
         <h1 style={{ fontSize: 'var(--font-size-2xl)', color: 'var(--color-text)' }}>页面出了点问题</h1>
-        <p style={{ color: 'var(--color-text-body)', maxWidth: 420 }}>{error.message}</p>
+        <p style={{ color: 'var(--color-text-body)', maxWidth: 480, fontSize: 16, lineHeight: 1.8 }}>
+          页面未能正常加载，请重新加载后再试。若已经登录，会尝试恢复你的会话。
+        </p>
         <div style={{ display: 'flex', gap: 'var(--space-3)' }}>
           <button
             type="button"
@@ -60,7 +63,7 @@ export class AppErrorBoundary extends Component<Props, State> {
               fontWeight: 600,
             }}
           >
-            重试
+            重新加载
           </button>
           <a
             href="/login"
@@ -76,6 +79,12 @@ export class AppErrorBoundary extends Component<Props, State> {
             返回登录
           </a>
         </div>
+        {import.meta.env.DEV ? (
+          <details style={{ maxWidth: 600, fontSize: 14, color: 'var(--color-text-body)', overflowWrap: 'anywhere' }}>
+            <summary style={{ cursor: 'pointer' }}>错误详情</summary>
+            <p style={{ marginTop: 12 }}>{error.message}</p>
+          </details>
+        ) : null}
       </div>
     );
   }

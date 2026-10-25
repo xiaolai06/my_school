@@ -1,0 +1,56 @@
+import { z } from './zod.js';
+import { organizationBrandFields } from './organization-brand.js';
+import { taskReference } from './task-planning.js';
+
+const text = (max: number) => z.string().trim().max(max);
+const id = z.string().min(1).max(96);
+export const academicDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(v => Number.isFinite(Date.parse(v)) && new Date(v).toISOString().slice(0, 10) === v, '日期无效');
+const utc = z.string().datetime();
+const nullableId = id.nullable().default(null);
+export const academicScope = z.discriminatedUnion('kind', [z.object({ kind: z.literal('personal'), organizationId: z.null() }).strict(), z.object({ kind: z.literal('organization'), organizationId: id }).strict()]);
+const personal = { kind: 'personal' as const, organizationId: null };
+const base = { id, version: z.number().int().positive(), createdAt: utc, updatedAt: utc };
+export const academicVersion = z.object({ expectedVersion: z.number().int().positive() }).strict();
+const patch = <T extends z.ZodRawShape>(shape: T) => z.object({ ...Object.fromEntries(Object.entries(shape).map(([key, value]) => [key, value.optional()])), expectedVersion: z.number().int().positive() }).strict().refine(value => Object.keys(value).length > 1, '至少修改一个字段');
+export const termCreate = z.object({ name: text(100).min(1), startsOn: academicDate, endsOn: academicDate, teachingWeekStart: academicDate, timezone: text(100).min(1).refine(value => { try { new Intl.DateTimeFormat('en', { timeZone: value }); return true; } catch { return false; } }, '时区无效') }).strict();
+export const termPatch = patch(termCreate.shape);
+export const termDto = termCreate.extend({ ...base, ownerUserId: id });
+export const ruleCreate = z.object({ weekday: z.number().int().min(1).max(7), startLocalTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/), endLocalTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/), startWeek: z.number().int().min(1).max(60), endWeek: z.number().int().min(1).max(60), weekParity: z.enum(['all', 'odd', 'even']), location: text(200) }).strict();
+export const rulePatch = patch(ruleCreate.shape);
+export const ruleDto = ruleCreate.extend({ ...base, courseId: id });
+export const courseCreate = z.object({ termId: id, name: text(150).min(1), teacherNote: text(200).default(''), location: text(200).default(''), color: z.string().regex(/^#[\da-fA-F]{6}$/).default('#347cf0'), rules: z.array(ruleCreate).max(20).optional() }).strict();
+export const coursePatch = patch(courseCreate.shape);
+export const courseDto = courseCreate.omit({ rules: true }).extend({ ...base, ownerUserId: id });
+export const timeRange = z.object({ startsAt: utc, endsAt: utc, timezone: text(100) }).strict();
+export const exceptionCreate = z.object({ ruleId: id, originalDate: academicDate, kind: z.enum(['cancel', 'reschedule']), replacement: timeRange.nullable(), location: text(200).default('') }).strict();
+export const exceptionDto = exceptionCreate.extend({ ...base, courseId: id });
+export interface CourseOccurrence { occurrenceId: string; courseId: string; ruleId: string; courseVersion: number; title: string; time: z.infer<typeof timeRange>; location: string; cancelled: boolean }
+const uniqueIds = z.array(id).max(100).transform(values => [...new Set(values)].sort());
+export const projectCreate = z.object({ name: text(150).min(1), description: text(5000).default(''), scope: academicScope.default(personal), courseId: nullableId, dueAt: utc.nullable().default(null), tags: z.array(text(30).min(1)).max(12).default([]).transform(values => [...new Set(values)].sort()), memberIds: uniqueIds.default([]) }).strict();
+export const projectPatch = patch({ ...projectCreate.shape, status: z.enum(['active', 'completed', 'archived']) });
+export const projectDto = projectCreate.extend({ ...base, ownerUserId: id, status: z.enum(['active', 'completed', 'archived']) });
+export const taskKind = z.enum(['task', 'project_task', 'assignment', 'exam']);
+export const taskCreate = z.object({ title: text(200).min(1), description: text(5000).default(''), kind: taskKind.default('task'), scope: academicScope.default(personal), projectId: nullableId, courseId: nullableId, activityId: nullableId, assigneeId: id.nullable().optional(), assigneeName: text(150).optional(), plannedDate: academicDate.nullable().default(null), startsAt: utc.nullable().default(null), dueAt: utc.nullable().default(null), priority: z.enum(['low', 'normal', 'high']).default('normal'), priorityMode: z.enum(['auto', 'manual']).default('auto'), category: text(50).default(''), references: z.array(taskReference).max(12).default([]), requiresReview: z.boolean().default(false), source: z.object({ kind: z.enum(['manual', 'project', 'course', 'task', 'organization', 'activity']), id: id.nullable() }).strict().default({ kind: 'manual', id: null }) }).strict();
+export const taskPatch = patch(taskCreate.shape);
+export const taskDto = taskCreate.extend({ ...base, ownerUserId: id, priorityMode: z.enum(['auto', 'manual']).default('manual'), assigneeId: id.nullable(), status: z.enum(['open', 'in_progress', 'submitted', 'done', 'cancelled']), completedAt: utc.nullable() });
+export const personDto = z.object({ id, name: text(150), avatarUrl: z.string().nullable(), organizationIds: z.array(id) }).strict();
+export const contactCreate = z.object({ identifier: text(200).min(1) }).strict();
+export const contactDto = z.object({ ...base, requesterUserId: id, recipientUserId: id, state: z.enum(['pending', 'accepted', 'declined', 'revoked']), person: personDto }).strict();
+export const organizationCreate = z.object({ ...organizationBrandFields, name: text(150).min(1), description: text(5000).default(''), type: z.enum(['club', 'organization']).default('organization'), category: text(50).default(''), color: z.string().regex(/^#[\da-fA-F]{6}$/).default('#347cf0') }).strict();
+export const organizationDto = organizationCreate.extend({ ...base, ownerUserId: id });
+export const membershipDto = z.object({ ...base, organizationId: id, userId: id, role: z.enum(['owner', 'manager', 'member']), jobTitle: text(60).default('普通成员'), state: z.enum(['active', 'left', 'removed']) }).strict();
+export const invitationCreate = z.object({ targetUserId: id, role: z.enum(['member', 'manager']), jobTitle: text(60).default('普通成员') }).strict();
+export const invitationDto = invitationCreate.extend({ ...base, organizationId: id, organizationName: text(150).optional(), targetName: text(150).optional(), state: z.enum(['pending', 'accepted', 'declined', 'revoked', 'expired']), expiresAt: utc });
+export type Term = z.infer<typeof termDto>;
+export type Course = z.infer<typeof courseDto>;
+export type CourseRule = z.infer<typeof ruleDto>;
+export type CourseException = z.infer<typeof exceptionDto>;
+export type Project = z.infer<typeof projectDto>;
+export type Task = z.infer<typeof taskDto>;
+export type AcademicPerson = z.infer<typeof personDto>;
+export type Contact = z.infer<typeof contactDto>;
+export type AcademicOrganization = z.infer<typeof organizationDto>;
+export type AcademicMembership = z.infer<typeof membershipDto>;
+export type AcademicInvitation = z.infer<typeof invitationDto>;
+export interface AcademicPage<T> { items: T[]; nextCursor: string | null; hasMore: boolean }
+export interface AcademicSnapshot { terms: Term[]; courses: Course[]; rules: CourseRule[]; projects: Project[]; tasks: Task[]; people: AcademicPerson[]; organizations: AcademicOrganization[]; contacts: Contact[]; invitations: AcademicInvitation[] }

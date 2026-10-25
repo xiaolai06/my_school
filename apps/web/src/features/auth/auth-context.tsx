@@ -13,6 +13,7 @@ import type { PublicUser } from '@orulink/shared';
 
 import { authApi, type SessionResult } from './api.js';
 import { setAccessToken, setSessionLostHandler } from '@/lib/http';
+import { clearJournalDrafts } from '@/features/journal/drafts';
 
 /**
  * 会话状态管理。
@@ -57,6 +58,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setStatus('authenticated');
       } catch {
         if (cancelled) return;
+        clearJournalDrafts();
         setUser(null);
         setStatus('anonymous');
       }
@@ -68,15 +70,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // 会话在别处失效（如 401 刷新失败）时同步本地状态
   useEffect(() => {
-    setSessionLostHandler(() => {
+    setSessionLostHandler((broadcast = true) => {
       if (!mounted.current) return;
-      setAccessToken(null, 0);
+      clearJournalDrafts();
+      setAccessToken(null, 0, broadcast);
       setUser(null);
       setStatus('anonymous');
     });
   }, []);
 
   const acceptSession = useCallback((session: SessionResult) => {
+    clearJournalDrafts();
     setAccessToken(session.accessToken, session.accessTokenExpiresAt);
     setUser(session.user);
     setStatus('authenticated');
@@ -84,6 +88,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     await authApi.logout();
+    clearJournalDrafts();
     setAccessToken(null, 0);
     setUser(null);
     setStatus('anonymous');

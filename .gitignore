@@ -10,8 +10,13 @@ apps/server/data/
 *.sqlite-wal
 *.sqlite-shm
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+.data/
+*.key
+*.pem
+*.token
+*.log
 
 # 编辑器 / 系统
 .DS_Store
@@ -35,4 +40,9 @@ var/
 tmp/
 output/
 .pi/
-.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+.cache/
+coverage/
+htmlcov/
+.coverage

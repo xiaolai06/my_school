@@ -84,3 +84,13 @@ CREATE TABLE IF NOT EXISTS auth_events (
 
 CREATE INDEX IF NOT EXISTS idx_events_user ON auth_events (user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_events_event ON auth_events (event, created_at DESC);
+
+-- 可撤销业务登录会话：旧无 sessionId 的 JWT 仍兼容认证，但不得控制硬件。
+CREATE TABLE IF NOT EXISTS auth_sessions (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  expires_at TEXT NOT NULL,
+  revoked_at TEXT,
+  version INTEGER NOT NULL DEFAULT 1
+);
+CREATE INDEX IF NOT EXISTS idx_auth_sessions_user ON auth_sessions(user_id, revoked_at);

@@ -1,0 +1,3068 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orulink.local/contracts/robot/v1/messages.schema.json",
+  "title": "ORULINK private worker protocol v1 (design only)",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/worker_hello"
+    },
+    {
+      "$ref": "#/$defs/worker_ready"
+    },
+    {
+      "$ref": "#/$defs/worker_heartbeat"
+    },
+    {
+      "$ref": "#/$defs/worker_draining"
+    },
+    {
+      "$ref": "#/$defs/device_snapshot"
+    },
+    {
+      "$ref": "#/$defs/command_submit"
+    },
+    {
+      "$ref": "#/$defs/command_accepted"
+    },
+    {
+      "$ref": "#/$defs/command_authorize"
+    },
+    {
+      "$ref": "#/$defs/command_authorization"
+    },
+    {
+      "$ref": "#/$defs/command_started"
+    },
+    {
+      "$ref": "#/$defs/command_result"
+    },
+    {
+      "$ref": "#/$defs/command_cancel"
+    },
+    {
+      "$ref": "#/$defs/command_cancel_status"
+    },
+    {
+      "$ref": "#/$defs/artifact_ready"
+    },
+    {
+      "$ref": "#/$defs/business_invalidate"
+    },
+    {
+      "$ref": "#/$defs/session_revoked"
+    },
+    {
+      "$ref": "#/$defs/input_event"
+    },
+    {
+      "$ref": "#/$defs/business_request"
+    },
+    {
+      "$ref": "#/$defs/business_response"
+    }
+  ],
+  "$defs": {
+    "worker_hello": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "const": 1
+        },
+        "messageId": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "workerGeneration": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "connectionEpoch": {
+          "anyOf": [
+            {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sentAt": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+        },
+        "kind": {
+          "const": "worker.hello"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "appId": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+            },
+            "sdkVersion": {
+              "const": "0.1.10"
+            },
+            "sdkFingerprint": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/Sha256"
+            }
+          },
+          "required": [
+            "appId",
+            "sdkVersion",
+            "sdkFingerprint"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "contractVersion",
+        "messageId",
+        "sequence",
+        "workerGeneration",
+        "connectionEpoch",
+        "sentAt",
+        "kind",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "worker_ready": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "const": 1
+        },
+        "messageId": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "workerGeneration": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "connectionEpoch": {
+          "anyOf": [
+            {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sentAt": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+        },
+        "kind": {
+          "const": "worker.ready"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "deviceSessionId": {
+              "anyOf": [
+                {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "snapshot": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/WorkerSnapshot"
+            }
+          },
+          "required": [
+            "deviceSessionId",
+            "snapshot"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "contractVersion",
+        "messageId",
+        "sequence",
+        "workerGeneration",
+        "connectionEpoch",
+        "sentAt",
+        "kind",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "worker_heartbeat": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "const": 1
+        },
+        "messageId": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "workerGeneration": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "connectionEpoch": {
+          "anyOf": [
+            {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sentAt": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+        },
+        "kind": {
+          "const": "worker.heartbeat"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "queueDepth": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 20
+            },
+            "activeCommandId": {
+              "anyOf": [
+                {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "cleanupPending": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "queueDepth",
+            "activeCommandId",
+            "cleanupPending"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "contractVersion",
+        "messageId",
+        "sequence",
+        "workerGeneration",
+        "connectionEpoch",
+        "sentAt",
+        "kind",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "worker_draining": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "const": 1
+        },
+        "messageId": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "workerGeneration": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "connectionEpoch": {
+          "anyOf": [
+            {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sentAt": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+        },
+        "kind": {
+          "const": "worker.draining"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "reason": {
+              "type": "string",
+              "enum": [
+                "runtime_shutdown",
+                "connector_stop",
+                "application_error"
+              ]
+            }
+          },
+          "required": [
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "contractVersion",
+        "messageId",
+        "sequence",
+        "workerGeneration",
+        "connectionEpoch",
+        "sentAt",
+        "kind",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "device_snapshot": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "const": 1
+        },
+        "messageId": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "workerGeneration": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "connectionEpoch": {
+          "anyOf": [
+            {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sentAt": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+        },
+        "kind": {
+          "const": "device.snapshot"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "snapshot": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/WorkerSnapshot"
+            }
+          },
+          "required": [
+            "snapshot"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "contractVersion",
+        "messageId",
+        "sequence",
+        "workerGeneration",
+        "connectionEpoch",
+        "sentAt",
+        "kind",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "command_submit": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "const": 1
+        },
+        "messageId": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "workerGeneration": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "connectionEpoch": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "sentAt": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+        },
+        "kind": {
+          "const": "command.submit"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "command": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/CommandDispatch"
+            }
+          },
+          "required": [
+            "command"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "contractVersion",
+        "messageId",
+        "sequence",
+        "workerGeneration",
+        "connectionEpoch",
+        "sentAt",
+        "kind",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "command_accepted": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "const": 1
+        },
+        "messageId": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "workerGeneration": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "connectionEpoch": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "sentAt": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+        },
+        "kind": {
+          "const": "command.accepted"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "commandId": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+            },
+            "duplicate": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "commandId",
+            "duplicate"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "contractVersion",
+        "messageId",
+        "sequence",
+        "workerGeneration",
+        "connectionEpoch",
+        "sentAt",
+        "kind",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "command_authorize": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "const": 1
+        },
+        "messageId": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "workerGeneration": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "connectionEpoch": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "sentAt": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+        },
+        "kind": {
+          "const": "command.authorize"
+        },
+        "data": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/PermitRequest"
+        }
+      },
+      "required": [
+        "contractVersion",
+        "messageId",
+        "sequence",
+        "workerGeneration",
+        "connectionEpoch",
+        "sentAt",
+        "kind",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "command_authorization": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "const": 1
+        },
+        "messageId": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "workerGeneration": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "connectionEpoch": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "sentAt": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+        },
+        "kind": {
+          "const": "command.authorization"
+        },
+        "data": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Permit"
+        }
+      },
+      "required": [
+        "contractVersion",
+        "messageId",
+        "sequence",
+        "workerGeneration",
+        "connectionEpoch",
+        "sentAt",
+        "kind",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "command_started": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "const": 1
+        },
+        "messageId": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "workerGeneration": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "connectionEpoch": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "sentAt": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+        },
+        "kind": {
+          "const": "command.started"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "commandId": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+            },
+            "sdkJobId": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2147483647
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "commandId",
+            "sdkJobId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "contractVersion",
+        "messageId",
+        "sequence",
+        "workerGeneration",
+        "connectionEpoch",
+        "sentAt",
+        "kind",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "command_result": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "const": 1
+        },
+        "messageId": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "workerGeneration": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "connectionEpoch": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "sentAt": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+        },
+        "kind": {
+          "const": "command.result"
+        },
+        "data": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/CommandResult"
+        }
+      },
+      "required": [
+        "contractVersion",
+        "messageId",
+        "sequence",
+        "workerGeneration",
+        "connectionEpoch",
+        "sentAt",
+        "kind",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "command_cancel": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "const": 1
+        },
+        "messageId": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "workerGeneration": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "connectionEpoch": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "sentAt": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+        },
+        "kind": {
+          "const": "command.cancel"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "commandId": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+            }
+          },
+          "required": [
+            "commandId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "contractVersion",
+        "messageId",
+        "sequence",
+        "workerGeneration",
+        "connectionEpoch",
+        "sentAt",
+        "kind",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "command_cancel_status": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "const": 1
+        },
+        "messageId": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "workerGeneration": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "connectionEpoch": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "sentAt": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+        },
+        "kind": {
+          "const": "command.cancel-status"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "commandId": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+            },
+            "state": {
+              "type": "string",
+              "enum": [
+                "requested",
+                "confirmed",
+                "not_supported",
+                "not_confirmed"
+              ]
+            },
+            "error": {
+              "anyOf": [
+                {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Error"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "commandId",
+            "state",
+            "error"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "contractVersion",
+        "messageId",
+        "sequence",
+        "workerGeneration",
+        "connectionEpoch",
+        "sentAt",
+        "kind",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "artifact_ready": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "const": 1
+        },
+        "messageId": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "workerGeneration": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "connectionEpoch": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "sentAt": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+        },
+        "kind": {
+          "const": "artifact.ready"
+        },
+        "data": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Artifact"
+        }
+      },
+      "required": [
+        "contractVersion",
+        "messageId",
+        "sequence",
+        "workerGeneration",
+        "connectionEpoch",
+        "sentAt",
+        "kind",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "business_invalidate": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "const": 1
+        },
+        "messageId": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "workerGeneration": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "connectionEpoch": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "sentAt": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+        },
+        "kind": {
+          "const": "business.invalidate"
+        },
+        "data": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/BusinessInvalidation"
+        }
+      },
+      "required": [
+        "contractVersion",
+        "messageId",
+        "sequence",
+        "workerGeneration",
+        "connectionEpoch",
+        "sentAt",
+        "kind",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "session_revoked": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "const": 1
+        },
+        "messageId": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "workerGeneration": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "connectionEpoch": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "sentAt": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+        },
+        "kind": {
+          "const": "session.revoked"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "businessSessionId": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+            },
+            "reason": {
+              "type": "string",
+              "enum": [
+                "logout",
+                "expired",
+                "grant_revoked",
+                "epoch_changed",
+                "account_disabled",
+                "takeover"
+              ]
+            }
+          },
+          "required": [
+            "businessSessionId",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "contractVersion",
+        "messageId",
+        "sequence",
+        "workerGeneration",
+        "connectionEpoch",
+        "sentAt",
+        "kind",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "input_event": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "const": 1
+        },
+        "messageId": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "workerGeneration": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "connectionEpoch": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "sentAt": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+        },
+        "kind": {
+          "const": "input.event"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "event": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "source": {
+                      "const": "back_touch"
+                    },
+                    "action": {
+                      "type": "string",
+                      "enum": [
+                        "press",
+                        "release",
+                        "long_press"
+                      ]
+                    },
+                    "touchId": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 255
+                    },
+                    "deviceTimestampMs": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "source",
+                    "action",
+                    "touchId",
+                    "deviceTimestampMs"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "source": {
+                      "const": "screen_touch"
+                    },
+                    "action": {
+                      "const": "tap"
+                    },
+                    "x": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4096
+                    },
+                    "y": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4096
+                    },
+                    "deviceTimestampMs": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "source",
+                    "action",
+                    "x",
+                    "y",
+                    "deviceTimestampMs"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "source": {
+                      "const": "roller"
+                    },
+                    "action": {
+                      "const": "rotate"
+                    },
+                    "delta": {
+                      "type": "integer",
+                      "minimum": -1000,
+                      "maximum": 1000,
+                      "not": {
+                        "const": 0
+                      }
+                    },
+                    "deviceTimestampMs": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "source",
+                    "action",
+                    "delta",
+                    "deviceTimestampMs"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "interactionContextId": {
+              "anyOf": [
+                {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "interactionContextVersion": {
+              "anyOf": [
+                {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Version"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "droppedEvents": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            }
+          },
+          "required": [
+            "event",
+            "interactionContextId",
+            "interactionContextVersion",
+            "droppedEvents"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "contractVersion",
+        "messageId",
+        "sequence",
+        "workerGeneration",
+        "connectionEpoch",
+        "sentAt",
+        "kind",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "business_request": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "const": 1
+        },
+        "messageId": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "workerGeneration": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "connectionEpoch": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "sentAt": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+        },
+        "kind": {
+          "const": "business.request"
+        },
+        "data": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "requestId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "businessSessionId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "tool": {
+                  "const": "campus.today.read"
+                },
+                "arguments": {
+                  "type": "object",
+                  "properties": {},
+                  "required": [],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "requestId",
+                "businessSessionId",
+                "tool",
+                "arguments"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "requestId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "businessSessionId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "tool": {
+                  "const": "tasks.list"
+                },
+                "arguments": {
+                  "type": "object",
+                  "properties": {
+                    "view": {
+                      "type": "string",
+                      "enum": [
+                        "all",
+                        "today",
+                        "upcoming",
+                        "completed"
+                      ]
+                    },
+                    "limit": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 20
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "requestId",
+                "businessSessionId",
+                "tool",
+                "arguments"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "requestId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "businessSessionId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "tool": {
+                  "const": "tasks.get"
+                },
+                "arguments": {
+                  "type": "object",
+                  "properties": {
+                    "taskId": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                    }
+                  },
+                  "required": [
+                    "taskId"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "requestId",
+                "businessSessionId",
+                "tool",
+                "arguments"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "requestId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "businessSessionId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "tool": {
+                  "const": "tasks.create_draft"
+                },
+                "arguments": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/TaskCreate"
+                }
+              },
+              "required": [
+                "requestId",
+                "businessSessionId",
+                "tool",
+                "arguments"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "requestId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "businessSessionId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "tool": {
+                  "const": "tasks.complete_draft"
+                },
+                "arguments": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/TaskCompleteAction"
+                }
+              },
+              "required": [
+                "requestId",
+                "businessSessionId",
+                "tool",
+                "arguments"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "requestId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "businessSessionId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "tool": {
+                  "const": "focus.get_active"
+                },
+                "arguments": {
+                  "type": "object",
+                  "properties": {},
+                  "required": [],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "requestId",
+                "businessSessionId",
+                "tool",
+                "arguments"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "requestId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "businessSessionId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "tool": {
+                  "const": "focus.start_draft"
+                },
+                "arguments": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/FocusCreate"
+                }
+              },
+              "required": [
+                "requestId",
+                "businessSessionId",
+                "tool",
+                "arguments"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "requestId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "businessSessionId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "tool": {
+                  "const": "focus.pause"
+                },
+                "arguments": {
+                  "type": "object",
+                  "properties": {
+                    "focusSessionId": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                    },
+                    "expectedVersion": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/Version"
+                    }
+                  },
+                  "required": [
+                    "focusSessionId",
+                    "expectedVersion"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "requestId",
+                "businessSessionId",
+                "tool",
+                "arguments"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "requestId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "businessSessionId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "tool": {
+                  "const": "focus.finish"
+                },
+                "arguments": {
+                  "type": "object",
+                  "properties": {
+                    "focusSessionId": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                    },
+                    "expectedVersion": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/Version"
+                    }
+                  },
+                  "required": [
+                    "focusSessionId",
+                    "expectedVersion"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "requestId",
+                "businessSessionId",
+                "tool",
+                "arguments"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "requestId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "businessSessionId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "tool": {
+                  "const": "calendar.list"
+                },
+                "arguments": {
+                  "type": "object",
+                  "properties": {
+                    "from": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/DateOnly"
+                    },
+                    "to": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/DateOnly"
+                    }
+                  },
+                  "required": [
+                    "from",
+                    "to"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "requestId",
+                "businessSessionId",
+                "tool",
+                "arguments"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "requestId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "businessSessionId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "tool": {
+                  "const": "calendar.create_draft"
+                },
+                "arguments": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/CalendarCreate"
+                }
+              },
+              "required": [
+                "requestId",
+                "businessSessionId",
+                "tool",
+                "arguments"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "requestId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "businessSessionId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "tool": {
+                  "const": "ledger.create_draft"
+                },
+                "arguments": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/TransactionCreate"
+                }
+              },
+              "required": [
+                "requestId",
+                "businessSessionId",
+                "tool",
+                "arguments"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "requestId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "businessSessionId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "tool": {
+                  "const": "journal.create_draft"
+                },
+                "arguments": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/JournalCreate"
+                }
+              },
+              "required": [
+                "requestId",
+                "businessSessionId",
+                "tool",
+                "arguments"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "requestId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "businessSessionId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "tool": {
+                  "const": "reminders.ack"
+                },
+                "arguments": {
+                  "type": "object",
+                  "properties": {
+                    "occurrenceId": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                    },
+                    "expectedVersion": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/Version"
+                    }
+                  },
+                  "required": [
+                    "occurrenceId",
+                    "expectedVersion"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "requestId",
+                "businessSessionId",
+                "tool",
+                "arguments"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [
+        "contractVersion",
+        "messageId",
+        "sequence",
+        "workerGeneration",
+        "connectionEpoch",
+        "sentAt",
+        "kind",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "business_response": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "const": 1
+        },
+        "messageId": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "workerGeneration": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "connectionEpoch": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "sentAt": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+        },
+        "kind": {
+          "const": "business.response"
+        },
+        "data": {
+          "oneOf": [
+            {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "requestId": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                    },
+                    "tool": {
+                      "const": "campus.today.read"
+                    },
+                    "ok": {
+                      "const": true
+                    },
+                    "result": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/DailySummary"
+                    },
+                    "validUntil": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+                    }
+                  },
+                  "required": [
+                    "requestId",
+                    "tool",
+                    "ok",
+                    "result",
+                    "validUntil"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "requestId": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                    },
+                    "tool": {
+                      "const": "tasks.list"
+                    },
+                    "ok": {
+                      "const": true
+                    },
+                    "result": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/TaskPage"
+                    },
+                    "validUntil": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+                    }
+                  },
+                  "required": [
+                    "requestId",
+                    "tool",
+                    "ok",
+                    "result",
+                    "validUntil"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "requestId": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                    },
+                    "tool": {
+                      "const": "tasks.get"
+                    },
+                    "ok": {
+                      "const": true
+                    },
+                    "result": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/Task"
+                    },
+                    "validUntil": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+                    }
+                  },
+                  "required": [
+                    "requestId",
+                    "tool",
+                    "ok",
+                    "result",
+                    "validUntil"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "requestId": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                    },
+                    "tool": {
+                      "const": "tasks.create_draft"
+                    },
+                    "ok": {
+                      "const": true
+                    },
+                    "result": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/ActionDraft"
+                    },
+                    "validUntil": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+                    }
+                  },
+                  "required": [
+                    "requestId",
+                    "tool",
+                    "ok",
+                    "result",
+                    "validUntil"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "requestId": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                    },
+                    "tool": {
+                      "const": "tasks.complete_draft"
+                    },
+                    "ok": {
+                      "const": true
+                    },
+                    "result": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/ActionDraft"
+                    },
+                    "validUntil": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+                    }
+                  },
+                  "required": [
+                    "requestId",
+                    "tool",
+                    "ok",
+                    "result",
+                    "validUntil"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "requestId": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                    },
+                    "tool": {
+                      "const": "focus.get_active"
+                    },
+                    "ok": {
+                      "const": true
+                    },
+                    "result": {
+                      "anyOf": [
+                        {
+                          "$ref": "../../api/v1/openapi.json#/components/schemas/FocusSession"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "validUntil": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+                    }
+                  },
+                  "required": [
+                    "requestId",
+                    "tool",
+                    "ok",
+                    "result",
+                    "validUntil"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "requestId": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                    },
+                    "tool": {
+                      "const": "focus.start_draft"
+                    },
+                    "ok": {
+                      "const": true
+                    },
+                    "result": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/ActionDraft"
+                    },
+                    "validUntil": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+                    }
+                  },
+                  "required": [
+                    "requestId",
+                    "tool",
+                    "ok",
+                    "result",
+                    "validUntil"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "requestId": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                    },
+                    "tool": {
+                      "const": "focus.pause"
+                    },
+                    "ok": {
+                      "const": true
+                    },
+                    "result": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/FocusSession"
+                    },
+                    "validUntil": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+                    }
+                  },
+                  "required": [
+                    "requestId",
+                    "tool",
+                    "ok",
+                    "result",
+                    "validUntil"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "requestId": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                    },
+                    "tool": {
+                      "const": "focus.finish"
+                    },
+                    "ok": {
+                      "const": true
+                    },
+                    "result": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/FocusSession"
+                    },
+                    "validUntil": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+                    }
+                  },
+                  "required": [
+                    "requestId",
+                    "tool",
+                    "ok",
+                    "result",
+                    "validUntil"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "requestId": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                    },
+                    "tool": {
+                      "const": "calendar.list"
+                    },
+                    "ok": {
+                      "const": true
+                    },
+                    "result": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/CalendarOccurrencePage"
+                    },
+                    "validUntil": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+                    }
+                  },
+                  "required": [
+                    "requestId",
+                    "tool",
+                    "ok",
+                    "result",
+                    "validUntil"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "requestId": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                    },
+                    "tool": {
+                      "const": "calendar.create_draft"
+                    },
+                    "ok": {
+                      "const": true
+                    },
+                    "result": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/ActionDraft"
+                    },
+                    "validUntil": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+                    }
+                  },
+                  "required": [
+                    "requestId",
+                    "tool",
+                    "ok",
+                    "result",
+                    "validUntil"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "requestId": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                    },
+                    "tool": {
+                      "const": "ledger.create_draft"
+                    },
+                    "ok": {
+                      "const": true
+                    },
+                    "result": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/ActionDraft"
+                    },
+                    "validUntil": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+                    }
+                  },
+                  "required": [
+                    "requestId",
+                    "tool",
+                    "ok",
+                    "result",
+                    "validUntil"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "requestId": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                    },
+                    "tool": {
+                      "const": "journal.create_draft"
+                    },
+                    "ok": {
+                      "const": true
+                    },
+                    "result": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/ActionDraft"
+                    },
+                    "validUntil": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+                    }
+                  },
+                  "required": [
+                    "requestId",
+                    "tool",
+                    "ok",
+                    "result",
+                    "validUntil"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "requestId": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                    },
+                    "tool": {
+                      "const": "reminders.ack"
+                    },
+                    "ok": {
+                      "const": true
+                    },
+                    "result": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/ReminderOccurrence"
+                    },
+                    "validUntil": {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+                    }
+                  },
+                  "required": [
+                    "requestId",
+                    "tool",
+                    "ok",
+                    "result",
+                    "validUntil"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "requestId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "tool": {
+                  "type": "string",
+                  "enum": [
+                    "campus.today.read",
+                    "tasks.list",
+                    "tasks.get",
+                    "tasks.create_draft",
+                    "tasks.complete_draft",
+                    "focus.get_active",
+                    "focus.start_draft",
+                    "focus.pause",
+                    "focus.finish",
+                    "calendar.list",
+                    "calendar.create_draft",
+                    "ledger.create_draft",
+                    "journal.create_draft",
+                    "reminders.ack"
+                  ]
+                },
+                "ok": {
+                  "const": false
+                },
+                "error": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Error"
+                }
+              },
+              "required": [
+                "requestId",
+                "tool",
+                "ok",
+                "error"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [
+        "contractVersion",
+        "messageId",
+        "sequence",
+        "workerGeneration",
+        "connectionEpoch",
+        "sentAt",
+        "kind",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "business_request_payload": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "requestId": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+            },
+            "businessSessionId": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+            },
+            "tool": {
+              "const": "campus.today.read"
+            },
+            "arguments": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "requestId",
+            "businessSessionId",
+            "tool",
+            "arguments"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "requestId": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+            },
+            "businessSessionId": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+            },
+            "tool": {
+              "const": "tasks.list"
+            },
+            "arguments": {
+              "type": "object",
+              "properties": {
+                "view": {
+                  "type": "string",
+                  "enum": [
+                    "all",
+                    "today",
+                    "upcoming",
+                    "completed"
+                  ]
+                },
+                "limit": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 20
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "requestId",
+            "businessSessionId",
+            "tool",
+            "arguments"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "requestId": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+            },
+            "businessSessionId": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+            },
+            "tool": {
+              "const": "tasks.get"
+            },
+            "arguments": {
+              "type": "object",
+              "properties": {
+                "taskId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                }
+              },
+              "required": [
+                "taskId"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "requestId",
+            "businessSessionId",
+            "tool",
+            "arguments"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "requestId": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+            },
+            "businessSessionId": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+            },
+            "tool": {
+              "const": "tasks.create_draft"
+            },
+            "arguments": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/TaskCreate"
+            }
+          },
+          "required": [
+            "requestId",
+            "businessSessionId",
+            "tool",
+            "arguments"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "requestId": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+            },
+            "businessSessionId": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+            },
+            "tool": {
+              "const": "tasks.complete_draft"
+            },
+            "arguments": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/TaskCompleteAction"
+            }
+          },
+          "required": [
+            "requestId",
+            "businessSessionId",
+            "tool",
+            "arguments"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "requestId": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+            },
+            "businessSessionId": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+            },
+            "tool": {
+              "const": "focus.get_active"
+            },
+            "arguments": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "requestId",
+            "businessSessionId",
+            "tool",
+            "arguments"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "requestId": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+            },
+            "businessSessionId": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+            },
+            "tool": {
+              "const": "focus.start_draft"
+            },
+            "arguments": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/FocusCreate"
+            }
+          },
+          "required": [
+            "requestId",
+            "businessSessionId",
+            "tool",
+            "arguments"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "requestId": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+            },
+            "businessSessionId": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+            },
+            "tool": {
+              "const": "focus.pause"
+            },
+            "arguments": {
+              "type": "object",
+              "properties": {
+                "focusSessionId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "expectedVersion": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Version"
+                }
+              },
+              "required": [
+                "focusSessionId",
+                "expectedVersion"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "requestId",
+            "businessSessionId",
+            "tool",
+            "arguments"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "requestId": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+            },
+            "businessSessionId": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+            },
+            "tool": {
+              "const": "focus.finish"
+            },
+            "arguments": {
+              "type": "object",
+              "properties": {
+                "focusSessionId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "expectedVersion": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Version"
+                }
+              },
+              "required": [
+                "focusSessionId",
+                "expectedVersion"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "requestId",
+            "businessSessionId",
+            "tool",
+            "arguments"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "requestId": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+            },
+            "businessSessionId": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+            },
+            "tool": {
+              "const": "calendar.list"
+            },
+            "arguments": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/DateOnly"
+                },
+                "to": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/DateOnly"
+                }
+              },
+              "required": [
+                "from",
+                "to"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "requestId",
+            "businessSessionId",
+            "tool",
+            "arguments"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "requestId": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+            },
+            "businessSessionId": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+            },
+            "tool": {
+              "const": "calendar.create_draft"
+            },
+            "arguments": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/CalendarCreate"
+            }
+          },
+          "required": [
+            "requestId",
+            "businessSessionId",
+            "tool",
+            "arguments"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "requestId": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+            },
+            "businessSessionId": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+            },
+            "tool": {
+              "const": "ledger.create_draft"
+            },
+            "arguments": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/TransactionCreate"
+            }
+          },
+          "required": [
+            "requestId",
+            "businessSessionId",
+            "tool",
+            "arguments"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "requestId": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+            },
+            "businessSessionId": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+            },
+            "tool": {
+              "const": "journal.create_draft"
+            },
+            "arguments": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/JournalCreate"
+            }
+          },
+          "required": [
+            "requestId",
+            "businessSessionId",
+            "tool",
+            "arguments"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "requestId": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+            },
+            "businessSessionId": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+            },
+            "tool": {
+              "const": "reminders.ack"
+            },
+            "arguments": {
+              "type": "object",
+              "properties": {
+                "occurrenceId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "expectedVersion": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Version"
+                }
+              },
+              "required": [
+                "occurrenceId",
+                "expectedVersion"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "requestId",
+            "businessSessionId",
+            "tool",
+            "arguments"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "business_response_payload": {
+      "oneOf": [
+        {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "requestId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "tool": {
+                  "const": "campus.today.read"
+                },
+                "ok": {
+                  "const": true
+                },
+                "result": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/DailySummary"
+                },
+                "validUntil": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+                }
+              },
+              "required": [
+                "requestId",
+                "tool",
+                "ok",
+                "result",
+                "validUntil"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "requestId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "tool": {
+                  "const": "tasks.list"
+                },
+                "ok": {
+                  "const": true
+                },
+                "result": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/TaskPage"
+                },
+                "validUntil": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+                }
+              },
+              "required": [
+                "requestId",
+                "tool",
+                "ok",
+                "result",
+                "validUntil"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "requestId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "tool": {
+                  "const": "tasks.get"
+                },
+                "ok": {
+                  "const": true
+                },
+                "result": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Task"
+                },
+                "validUntil": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+                }
+              },
+              "required": [
+                "requestId",
+                "tool",
+                "ok",
+                "result",
+                "validUntil"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "requestId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "tool": {
+                  "const": "tasks.create_draft"
+                },
+                "ok": {
+                  "const": true
+                },
+                "result": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/ActionDraft"
+                },
+                "validUntil": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+                }
+              },
+              "required": [
+                "requestId",
+                "tool",
+                "ok",
+                "result",
+                "validUntil"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "requestId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "tool": {
+                  "const": "tasks.complete_draft"
+                },
+                "ok": {
+                  "const": true
+                },
+                "result": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/ActionDraft"
+                },
+                "validUntil": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+                }
+              },
+              "required": [
+                "requestId",
+                "tool",
+                "ok",
+                "result",
+                "validUntil"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "requestId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "tool": {
+                  "const": "focus.get_active"
+                },
+                "ok": {
+                  "const": true
+                },
+                "result": {
+                  "anyOf": [
+                    {
+                      "$ref": "../../api/v1/openapi.json#/components/schemas/FocusSession"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "validUntil": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+                }
+              },
+              "required": [
+                "requestId",
+                "tool",
+                "ok",
+                "result",
+                "validUntil"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "requestId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "tool": {
+                  "const": "focus.start_draft"
+                },
+                "ok": {
+                  "const": true
+                },
+                "result": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/ActionDraft"
+                },
+                "validUntil": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+                }
+              },
+              "required": [
+                "requestId",
+                "tool",
+                "ok",
+                "result",
+                "validUntil"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "requestId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "tool": {
+                  "const": "focus.pause"
+                },
+                "ok": {
+                  "const": true
+                },
+                "result": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/FocusSession"
+                },
+                "validUntil": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+                }
+              },
+              "required": [
+                "requestId",
+                "tool",
+                "ok",
+                "result",
+                "validUntil"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "requestId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "tool": {
+                  "const": "focus.finish"
+                },
+                "ok": {
+                  "const": true
+                },
+                "result": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/FocusSession"
+                },
+                "validUntil": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+                }
+              },
+              "required": [
+                "requestId",
+                "tool",
+                "ok",
+                "result",
+                "validUntil"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "requestId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "tool": {
+                  "const": "calendar.list"
+                },
+                "ok": {
+                  "const": true
+                },
+                "result": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/CalendarOccurrencePage"
+                },
+                "validUntil": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+                }
+              },
+              "required": [
+                "requestId",
+                "tool",
+                "ok",
+                "result",
+                "validUntil"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "requestId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "tool": {
+                  "const": "calendar.create_draft"
+                },
+                "ok": {
+                  "const": true
+                },
+                "result": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/ActionDraft"
+                },
+                "validUntil": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+                }
+              },
+              "required": [
+                "requestId",
+                "tool",
+                "ok",
+                "result",
+                "validUntil"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "requestId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "tool": {
+                  "const": "ledger.create_draft"
+                },
+                "ok": {
+                  "const": true
+                },
+                "result": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/ActionDraft"
+                },
+                "validUntil": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+                }
+              },
+              "required": [
+                "requestId",
+                "tool",
+                "ok",
+                "result",
+                "validUntil"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "requestId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "tool": {
+                  "const": "journal.create_draft"
+                },
+                "ok": {
+                  "const": true
+                },
+                "result": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/ActionDraft"
+                },
+                "validUntil": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+                }
+              },
+              "required": [
+                "requestId",
+                "tool",
+                "ok",
+                "result",
+                "validUntil"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "requestId": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+                },
+                "tool": {
+                  "const": "reminders.ack"
+                },
+                "ok": {
+                  "const": true
+                },
+                "result": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/ReminderOccurrence"
+                },
+                "validUntil": {
+                  "$ref": "../../api/v1/openapi.json#/components/schemas/UtcTime"
+                }
+              },
+              "required": [
+                "requestId",
+                "tool",
+                "ok",
+                "result",
+                "validUntil"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "requestId": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+            },
+            "tool": {
+              "type": "string",
+              "enum": [
+                "campus.today.read",
+                "tasks.list",
+                "tasks.get",
+                "tasks.create_draft",
+                "tasks.complete_draft",
+                "focus.get_active",
+                "focus.start_draft",
+                "focus.pause",
+                "focus.finish",
+                "calendar.list",
+                "calendar.create_draft",
+                "ledger.create_draft",
+                "journal.create_draft",
+                "reminders.ack"
+              ]
+            },
+            "ok": {
+              "const": false
+            },
+            "error": {
+              "$ref": "../../api/v1/openapi.json#/components/schemas/Error"
+            }
+          },
+          "required": [
+            "requestId",
+            "tool",
+            "ok",
+            "error"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "worker_event": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/worker_ready"
+        },
+        {
+          "$ref": "#/$defs/worker_heartbeat"
+        },
+        {
+          "$ref": "#/$defs/worker_draining"
+        },
+        {
+          "$ref": "#/$defs/device_snapshot"
+        },
+        {
+          "$ref": "#/$defs/command_accepted"
+        },
+        {
+          "$ref": "#/$defs/command_started"
+        },
+        {
+          "$ref": "#/$defs/command_result"
+        },
+        {
+          "$ref": "#/$defs/command_cancel_status"
+        },
+        {
+          "$ref": "#/$defs/artifact_ready"
+        },
+        {
+          "$ref": "#/$defs/input_event"
+        }
+      ]
+    },
+    "ingest_batch": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "const": 1
+        },
+        "connectorGeneration": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/worker_event"
+          },
+          "maxItems": 100
+        }
+      },
+      "required": [
+        "contractVersion",
+        "connectorGeneration",
+        "events"
+      ],
+      "additionalProperties": false
+    },
+    "ingest_ack": {
+      "type": "object",
+      "properties": {
+        "acceptedMessageIds": {
+          "type": "array",
+          "items": {
+            "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+          },
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "duplicateMessageIds": {
+          "type": "array",
+          "items": {
+            "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+          },
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "rejected": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "messageId": {
+                "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+              },
+              "error": {
+                "$ref": "../../api/v1/openapi.json#/components/schemas/Error"
+              }
+            },
+            "required": [
+              "messageId",
+              "error"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 100
+        }
+      },
+      "required": [
+        "acceptedMessageIds",
+        "duplicateMessageIds",
+        "rejected"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -41,8 +41,9 @@ export function RegisterPage() {
   });
 
   const action = useCallback(
-    async (input: Parameters<typeof authApi.register>[0]) => {
-      const session = await authApi.register(input);
+    async (input: Parameters<typeof authApi.register>[0], signal: AbortSignal) => {
+      const session = await authApi.register(input, signal);
+      signal.throwIfAborted();
       acceptSession(session);
       navigate('/app', { replace: true });
     },

@@ -35,6 +35,7 @@ export function ResetPasswordPage() {
   const [cooldown, setCooldown] = useState(0);
   const [sending, setSending] = useState(false);
   const timerRef = useRef<number | null>(null);
+  const codeRequest = useRef<AbortController | null>(null);
 
   const startCooldown = useCallback((seconds: number) => {
     setCooldown(seconds);
@@ -56,6 +57,7 @@ export function ResetPasswordPage() {
   useEffect(() => {
     return () => {
       if (timerRef.current) window.clearInterval(timerRef.current);
+      codeRequest.current?.abort();
     };
   }, []);
 
@@ -68,8 +70,9 @@ export function ResetPasswordPage() {
   });
 
   const action = useCallback(
-    async (input: Parameters<typeof authApi.resetPassword>[0]) => {
-      const session = await authApi.resetPassword(input);
+    async (input: Parameters<typeof authApi.resetPassword>[0], signal: AbortSignal) => {
+      const session = await authApi.resetPassword(input, signal);
+      signal.throwIfAborted();
       // 重置成功即视为已登录，直接进入应用
       acceptSession(session);
       navigate('/app', { replace: true });
@@ -82,7 +85,7 @@ export function ResetPasswordPage() {
   const errorOf = (field: string): string | undefined => clientErrors[field] ?? fieldErrors[field];
 
   const handleSendCode = async () => {
-    if (sending || cooldown > 0) return;
+    if (codeRequest.current || sending || cooldown > 0) return;
     const identifier = values.identifier.trim();
     if (identifier.length < 4) {
       markTouched();
@@ -91,10 +94,13 @@ export function ResetPasswordPage() {
       return;
     }
 
+    const controller = new AbortController();
+    codeRequest.current = controller;
     setSending(true);
     setNotice(null);
     try {
-      const result = await authApi.sendResetCode({ identifier });
+      const result = await authApi.sendResetCode({ identifier }, controller.signal);
+      controller.signal.throwIfAborted();
       startCooldown(result.cooldownSeconds);
       setNotice(
         result.devCode
@@ -102,9 +108,11 @@ export function ResetPasswordPage() {
           : '验证码已发送，请查收邮箱或短信。',
       );
     } catch (error) {
+      if (controller.signal.aborted) return;
       setNotice(error instanceof Error ? error.message : '验证码发送失败');
     } finally {
-      setSending(false);
+      if (codeRequest.current === controller) codeRequest.current = null;
+      if (!controller.signal.aborted) setSending(false);
     }
   };
 

@@ -48,11 +48,25 @@ function defaultStatusFor(code: ApiErrorCode): number {
     case 'IDENTITY_MISMATCH':
       return 400;
 
+    case 'SESSION_REVOKED':
     case 'UNAUTHORIZED':
     case 'TOKEN_EXPIRED':
     case 'TOKEN_INVALID':
       return 401;
 
+    case 'FORBIDDEN':
+      return 403;
+
+    case 'MEDIA_INVALID':
+      return 422;
+    case 'UPLOAD_TOO_LARGE':
+      return 413;
+    case 'STORAGE_QUOTA_EXCEEDED':
+    case 'CURSOR_EXPIRED':
+      return 409;
+
+    case 'VERSION_CONFLICT':
+    case 'IDEMPOTENCY_CONFLICT':
     case 'STUDENT_NO_TAKEN':
     case 'EMAIL_TAKEN':
     case 'PHONE_TAKEN':

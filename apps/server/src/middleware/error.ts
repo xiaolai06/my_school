@@ -1,8 +1,9 @@
+import { randomUUID } from 'node:crypto';
 import type { NextFunction, Request, Response } from 'express';
 
 import { config } from '../env.js';
 import { logger } from '../lib/logger.js';
-import { ApiError, ok } from '../lib/http.js';
+import { ApiError } from '../lib/http.js';
 
 /** 404 兜底：命中任何未注册路由时返回统一包络。 */
 export function notFoundHandler(req: Request, _res: Response, next: NextFunction): void {
@@ -19,10 +20,21 @@ export function notFoundHandler(req: Request, _res: Response, next: NextFunction
  */
 export function errorHandler(
   error: unknown,
-  _req: Request,
+  req: Request,
   res: Response,
   _next: NextFunction,
 ): void {
+  if (req.path.startsWith('/api/v1/') || req.path.startsWith('/internal/v1/robot/')) {
+    const syntax = error instanceof SyntaxError && 'body' in error;
+    const tooLarge = typeof error === 'object' && error !== null && 'type' in error && error.type === 'entity.too.large';
+    const status = error instanceof ApiError ? error.status : syntax ? 400 : tooLarge ? 413 : 500;
+    if (status >= 500) logger.error('v1 请求失败', { requestPath: req.path });
+    res.status(status).json({ ok: false, error: {
+      code: error instanceof ApiError ? error.code : syntax ? 'VALIDATION_FAILED' : tooLarge ? 'UPLOAD_TOO_LARGE' : 'INTERNAL_ERROR',
+      message: error instanceof ApiError ? error.message : syntax ? '请求体不是合法 JSON' : tooLarge ? '请求体超过大小限制' : '服务内部错误',
+    }, meta: { contractVersion: 1, requestId: `req_${randomUUID()}`, serverTime: new Date().toISOString(), eventCursor: null } });
+    return;
+  }
   if (error instanceof ApiError) {
     if (error.status >= 500) {
       logger.error('请求失败', { code: error.code, message: error.message });

@@ -1,0 +1,66 @@
+{
+  "default_voice": "march7",
+  "voices": [
+    {
+      "voice_id": "march7",
+      "label": "三月七 · 星穹铁道",
+      "language": "zh",
+      "available": true,
+      "voice_revision": "75ceccd6038402e92a26f1aec5c502b70de811cfc35911be51427a5189ecee55",
+      "note": "活泼女声。模型作者：白菜工厂1145号员工；仅供非商业使用。",
+      "source": "https://huggingface.co/baicai1145/GPT-SoVITS-STAR",
+      "tts_url": "/v1/voices/march7/tts"
+    },
+    {
+      "voice_id": "kafka",
+      "label": "卡芙卡 · 星穹铁道",
+      "language": "zh",
+      "available": true,
+      "voice_revision": "84afc7df2b626da1133f18562c835c649e28ff841b511c5638d606f2b45458ff",
+      "note": "沉稳女声。模型作者：白菜工厂1145号员工；仅供非商业使用。",
+      "source": "https://huggingface.co/baicai1145/GPT-SoVITS-STAR",
+      "tts_url": "/v1/voices/kafka/tts"
+    },
+    {
+      "voice_id": "paimon",
+      "label": "派蒙 · 原神",
+      "language": "zh",
+      "available": true,
+      "voice_revision": "c2b08ac8686381023ee3f0c84e0c44f2b7d7afce17efeab442fa68ce757f0739",
+      "note": "派蒙音色。模型作者：白菜工厂1145号员工；分享者：UnlimitedBurst。供个人学习试听。",
+      "source": "https://huggingface.co/UnlimitedBurst/GPT-SoVITS",
+      "tts_url": "/v1/voices/paimon/tts"
+    },
+    {
+      "voice_id": "klee",
+      "label": "可莉 · 原神",
+      "language": "zh",
+      "available": true,
+      "voice_revision": "3d2206469b40b1b88f8cb27a91161aad2ab7fcb8dfc7aae987552770f0a4b780",
+      "note": "可莉音色。模型作者：白菜工厂1145号员工；分享者：UnlimitedBurst。供个人学习试听。",
+      "source": "https://huggingface.co/UnlimitedBurst/GPT-SoVITS",
+      "tts_url": "/v1/voices/klee/tts"
+    },
+    {
+      "voice_id": "nailong",
+      "label": "奶龙 · 原有音色",
+      "language": "zh",
+      "available": true,
+      "voice_revision": "ddf8ff069e91f062efce00e7ea7fcb49f039f388bce02036551f06c2ba0c893b",
+      "note": "项目原有奶龙音色。",
+      "source": "https://github.com/pengyichen2026/NaiLong-Voice-Clone",
+      "tts_url": "/v1/voices/nailong/tts"
+    }
+  ],
+  "sample_rates": [
+    16000,
+    24000,
+    32000,
+    48000
+  ],
+  "formats": [
+    "wav",
+    "pcm_s16le"
+  ],
+  "stream_transport": "websocket"
+}

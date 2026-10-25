@@ -1,0 +1,11 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+const sender = crypto.randomUUID();
+/** Scope-keyed, abortable reads. No local copy of organization business data or account credentials. */
+export function useOrganizationQuery<T>(scope: string, load: (signal: AbortSignal) => Promise<T>, owner: string) {
+  const loader=useRef(load);loader.current=load;const request=useRef<AbortController|null>(null),alive=useRef(false),generation=useRef(0);
+  const [data,setData]=useState<T|null>(null),[error,setError]=useState(''),[errorCode,setErrorCode]=useState(''),[loading,setLoading]=useState(true);
+  const reload=useCallback(async()=>{request.current?.abort();const controller=new AbortController();request.current=controller;const pass=++generation.current;setLoading(true);try{const result=await loader.current(AbortSignal.any([controller.signal,AbortSignal.timeout(12000)]));if(alive.current&&!controller.signal.aborted&&pass===generation.current){setData(result);setError('');setErrorCode('');return result;}}catch(cause){if(alive.current&&!controller.signal.aborted&&pass===generation.current){setData(null);setError(cause instanceof Error?cause.message:'读取失败');setErrorCode(cause&&typeof cause==='object'&&'code'in cause?String(cause.code):'');}}finally{if(alive.current&&!controller.signal.aborted&&pass===generation.current)setLoading(false);}},[scope]);
+  useEffect(()=>{alive.current=true;setData(null);setError('');void reload();const refresh=()=>{if(document.visibilityState==='visible')void reload();},timer=setInterval(refresh,30000),channel=typeof BroadcastChannel==='undefined'?null:new BroadcastChannel(`orulink:organizations:${owner}`);if(channel)channel.onmessage=event=>{if(event.data?.sender!==sender)refresh();};window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',refresh);return()=>{alive.current=false;generation.current++;request.current?.abort();clearInterval(timer);channel?.close();window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh);};},[scope,owner,reload]);
+  return {data,error,errorCode,loading,reload};
+}
+export function announceOrganizationChange(owner:string){if(typeof BroadcastChannel==='undefined')return;const channel=new BroadcastChannel(`orulink:organizations:${owner}`);channel.postMessage({changed:true,sender});channel.close();}

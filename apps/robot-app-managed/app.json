@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "id": "local.orulink.campus.worker",
+  "name": "拾光校园 Robot Worker",
+  "version": "0.1.0",
+  "requires_watcherobot": ">=0.1.10,<0.1.11",
+  "dependencies": ["websockets==15.0.1", "Pillow>=10"],
+  "supported_host_platforms": ["windows"],
+  "description": "Authenticated campus Runtime worker. No hardware action on startup.",
+  "author": "ORULINK",
+  "icon": "icon.svg"
+}

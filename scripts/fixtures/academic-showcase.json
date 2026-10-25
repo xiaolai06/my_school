@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "courses": [
+    {"key":"math","name":"高等数学 A","teacherNote":"陈老师（虚构）","location":"教学楼 A201（示例地点）","color":"#3977b7","rules":[{"weekday":1,"startLocalTime":"08:00","endLocalTime":"09:40","weekParity":"all"},{"weekday":4,"startLocalTime":"10:00","endLocalTime":"11:40","weekParity":"all"}]},
+    {"key":"english","name":"大学英语：校园表达","teacherNote":"林老师（虚构）","location":"外语楼 B204（示例地点）","color":"#7d6bd1","rules":[{"weekday":2,"startLocalTime":"10:00","endLocalTime":"11:40","weekParity":"all"},{"weekday":5,"startLocalTime":"08:00","endLocalTime":"09:40","weekParity":"even"}]},
+    {"key":"structures","name":"数据结构与算法","teacherNote":"周老师（虚构）","location":"实验楼 C302（示例地点）","color":"#278569","rules":[{"weekday":2,"startLocalTime":"14:00","endLocalTime":"15:40","weekParity":"all"},{"weekday":4,"startLocalTime":"14:00","endLocalTime":"15:40","weekParity":"odd"}]},
+    {"key":"coding","name":"程序设计实践","teacherNote":"许老师（虚构）","location":"计算机中心 D406（示例地点）","color":"#b66a32","rules":[{"weekday":3,"startLocalTime":"08:00","endLocalTime":"09:40","weekParity":"all"},{"weekday":6,"startLocalTime":"10:00","endLocalTime":"11:40","weekParity":"all"}]},
+    {"key":"physics","name":"大学物理与实验","teacherNote":"赵老师（虚构）","location":"理科楼 E103（示例地点）","color":"#bc5876","rules":[{"weekday":5,"startLocalTime":"14:00","endLocalTime":"15:40","weekParity":"odd"},{"weekday":3,"startLocalTime":"16:00","endLocalTime":"17:40","weekParity":"even"}]}
+  ],
+  "projects": [
+    {"key":"studyroom","name":"校园自习室预约原型","course":"coding","dueDays":14,"tags":["课程设计","交互原型"],"description":"围绕学生寻找空闲自习位置的场景，完成预约流程、页面原型与可访问性检查。当前成员只有自己，后续可以通过真实协作申请添加伙伴。"},
+    {"key":"visualization","name":"数据结构可视化实验","course":"structures","dueDays":10,"tags":["算法实验","可视化"],"description":"用可视化方式解释栈、队列和链表。交付可运行的页面、复杂度说明与边界测试记录。示例进度按真实叶子任务状态计算。"},
+    {"key":"tour","name":"双语校园导览手册","course":"english","dueDays":7,"tags":["英语表达","校园生活"],"description":"整理图书馆、食堂和学习空间的介绍，制作简洁的双语导览。示例内容不代表任何学校真实地点或官方介绍。"},
+    {"key":"lab","name":"物理实验复盘笔记","course":"physics","dueDays":12,"tags":["实验报告","个人项目"],"description":"整理测量方法、数据记录与误差分析，形成可以重复检查的实验笔记。仅用于展示个人项目与学习任务的关联。"}
+  ],
+  "tasks": [
+    {"key":"limits","title":"完成极限与连续练习","kind":"assignment","course":"math","dueDays":2,"plannedDays":0,"priority":"high","status":"open","description":"整理五道极限题的推导过程，标注所用定理，并记录一个仍不确定的问题。"},
+    {"key":"linkedlist","title":"完成链表基础练习","kind":"assignment","course":"structures","dueDays":5,"plannedDays":1,"priority":"normal","status":"in_progress","description":"实现插入、删除与反转操作，检查空链表和单节点边界。"},
+    {"key":"linkeddiagram","title":"画出链表指针变化图","kind":"task","parent":"linkedlist","dueDays":3,"plannedDays":1,"priority":"normal","status":"open","description":"用三张结构图解释反转前、反转中和反转后的指针关系。"},
+    {"key":"speech","title":"准备三分钟英文校园介绍","kind":"assignment","course":"english","dueDays":4,"plannedDays":1,"priority":"normal","status":"open","description":"围绕一个校园生活场景准备演讲提纲，练习过渡句与清晰发音。"},
+    {"key":"labreport","title":"整理测量误差实验报告","kind":"assignment","course":"physics","dueDays":6,"plannedDays":2,"priority":"normal","status":"open","description":"说明测量方法、数据来源和不确定度计算；不使用示例数字冒充实验结果。"},
+    {"key":"mathquiz","title":"高等数学阶段测验","kind":"exam","course":"math","dueDays":8,"plannedDays":8,"priority":"high","status":"open","description":"示例测验时间为北京时间09:00；此记录不是学校发布的考试通知。","dueTime":"09:00"},
+    {"key":"algorithmquiz","title":"算法复杂度随堂测验","kind":"exam","course":"structures","dueDays":11,"plannedDays":11,"priority":"normal","status":"open","description":"复习时间复杂度、栈与队列的典型题；仅为日历与考试视图展示。","dueTime":"14:00"},
+    {"key":"requirements","title":"整理预约功能需求清单","kind":"project_task","project":"studyroom","dueDays":2,"plannedDays":0,"priority":"normal","status":"done","description":"列出查询空位、预约、取消与无障碍操作四个核心场景。"},
+    {"key":"wireframes","title":"绘制预约流程线框图","kind":"project_task","project":"studyroom","dueDays":5,"plannedDays":1,"priority":"high","status":"in_progress","description":"完成搜索、选择时间、确认预约与错误恢复页面的线框图。"},
+    {"key":"accessibility","title":"检查原型键盘可访问性","kind":"project_task","project":"studyroom","dueDays":12,"plannedDays":4,"priority":"normal","status":"open","description":"验证焦点顺序、按钮名称和对话框关闭后的焦点恢复。"},
+    {"key":"stack","title":"完成栈与队列演示","kind":"project_task","project":"visualization","dueDays":2,"plannedDays":0,"priority":"normal","status":"done","description":"为入栈、出栈、入队和出队建立清晰的操作反馈。"},
+    {"key":"animation","title":"实现链表反转动画","kind":"project_task","project":"visualization","dueDays":6,"plannedDays":2,"priority":"high","status":"in_progress","description":"让每一步指针更新可以暂停、重放，并显示当前节点。"},
+    {"key":"tests","title":"补齐空结构与单节点测试","kind":"project_task","project":"visualization","dueDays":9,"plannedDays":3,"priority":"normal","status":"open","description":"记录异常输入、空结构和单节点三类测试的预期结果。"},
+    {"key":"touroutline","title":"完成双语导览提纲","kind":"project_task","project":"tour","dueDays":1,"plannedDays":0,"priority":"normal","status":"done","description":"按学习、生活和活动三个部分梳理介绍的顺序。"},
+    {"key":"tourreview","title":"校对导览表达与版式","kind":"project_task","project":"tour","dueDays":5,"plannedDays":1,"priority":"normal","status":"open","description":"删去重复表达，检查中英文段落对应关系与阅读顺序。"},
+    {"key":"labnotes","title":"整理实验步骤与误差来源","kind":"project_task","project":"lab","dueDays":9,"plannedDays":2,"priority":"low","status":"open","description":"区分操作步骤、观察记录与结论，明确哪些信息需要再次测量。"},
+    {"key":"review","title":"安排本周学习回顾","kind":"task","dueDays":1,"plannedDays":0,"priority":"low","status":"open","description":"回顾课程笔记和未完成任务，给下一周留出复习时间。"}
+  ]
+}

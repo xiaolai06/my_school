@@ -1,0 +1,2732 @@
+{
+  "contractVersion": 1,
+  "description": "Continuous turn-based managed voice with optional idle-to-wake timeout, streaming ASR and complete-answer playback; bounded renewable authority, independent of command WS.",
+  "components": {
+    "schemas": {
+      "RobotVoicePrepareInput": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "consent": {
+            "const": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "expectedVersion",
+          "consent"
+        ],
+        "additionalProperties": false
+      },
+      "RobotVoiceWaitingFeedback": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "disabled",
+              "preparing",
+              "ready",
+              "unavailable"
+            ]
+          },
+          "readyClips": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "state",
+          "readyClips",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "RobotVoiceSettingsInput": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "conversation",
+              "wake_only"
+            ],
+            "default": "conversation"
+          },
+          "transport": {
+            "type": "string",
+            "enum": [
+              "http",
+              "gateway"
+            ],
+            "default": "http"
+          },
+          "wakeWord": {
+            "type": "string",
+            "pattern": "^[\\u4e00-\\u9fff]{3,8}$"
+          },
+          "profileId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "silenceMs": {
+            "type": "integer",
+            "minimum": 450,
+            "maximum": 1500,
+            "default": 700,
+            "description": "Continuous PCM silence required to finish an utterance; renewed speech resets this timer. Does not include ASR, Agent or TTS latency."
+          },
+          "idleToWakeSeconds": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 600
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "null keeps listening between replies; 0 requires wake after each reply; positive seconds count only while the microphone is ready and no speech has begun. Explicit idleToWakeSeconds takes precedence over legacy followupSeconds."
+          },
+          "followupSeconds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20,
+            "default": 12,
+            "deprecated": true,
+            "description": "Legacy timeout for clients that omit idleToWakeSeconds. Existing saved values including 0 retain their meaning."
+          },
+          "spokenReply": {
+            "type": "boolean",
+            "default": true
+          },
+          "speechSpeed": {
+            "type": "number",
+            "minimum": 0.9,
+            "maximum": 1.3,
+            "default": 1
+          },
+          "expressionStyle": {
+            "type": "string",
+            "enum": [
+              "varied",
+              "calm"
+            ],
+            "default": "varied"
+          },
+          "interaction": {
+            "type": "string",
+            "enum": [
+              "expressions",
+              "natural"
+            ],
+            "default": "expressions"
+          },
+          "motionAmplitude": {
+            "type": "string",
+            "enum": [
+              "gentle",
+              "normal",
+              "wide"
+            ],
+            "default": "normal"
+          },
+          "waitingSpeech": {
+            "type": "boolean",
+            "default": true
+          },
+          "automaticInterruption": {
+            "const": false,
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "expectedVersion",
+          "wakeWord",
+          "profileId"
+        ],
+        "additionalProperties": false
+      },
+      "RobotVoiceStartInput": {
+        "type": "object",
+        "properties": {
+          "deviceSessionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96
+          },
+          "clientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "consent": {
+            "const": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deviceSessionId",
+          "clientId",
+          "consent"
+        ],
+        "additionalProperties": false
+      },
+      "RobotVoiceControlInput": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "pattern": "^voice_[a-zA-Z0-9_-]{1,80}$"
+          },
+          "clientId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "sessionId",
+          "clientId"
+        ],
+        "additionalProperties": false
+      },
+      "RobotVoiceSettings": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "conversation",
+              "wake_only"
+            ],
+            "default": "conversation"
+          },
+          "transport": {
+            "type": "string",
+            "enum": [
+              "http",
+              "gateway"
+            ],
+            "default": "http"
+          },
+          "wakeWord": {
+            "type": "string",
+            "pattern": "^[\\u4e00-\\u9fff]{3,8}$"
+          },
+          "profileId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "silenceMs": {
+            "type": "integer",
+            "minimum": 450,
+            "maximum": 1500,
+            "default": 700,
+            "description": "Continuous PCM silence required to finish an utterance; renewed speech resets this timer. Does not include ASR, Agent or TTS latency."
+          },
+          "idleToWakeSeconds": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 600
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "null keeps listening between replies; 0 requires wake after each reply; positive seconds count only while the microphone is ready and no speech has begun. Explicit idleToWakeSeconds takes precedence over legacy followupSeconds."
+          },
+          "followupSeconds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20,
+            "default": 12,
+            "deprecated": true,
+            "description": "Legacy timeout for clients that omit idleToWakeSeconds. Existing saved values including 0 retain their meaning."
+          },
+          "spokenReply": {
+            "type": "boolean",
+            "default": true
+          },
+          "speechSpeed": {
+            "type": "number",
+            "minimum": 0.9,
+            "maximum": 1.3,
+            "default": 1
+          },
+          "expressionStyle": {
+            "type": "string",
+            "enum": [
+              "varied",
+              "calm"
+            ],
+            "default": "varied"
+          },
+          "interaction": {
+            "type": "string",
+            "enum": [
+              "expressions",
+              "natural"
+            ],
+            "default": "expressions"
+          },
+          "motionAmplitude": {
+            "type": "string",
+            "enum": [
+              "gentle",
+              "normal",
+              "wide"
+            ],
+            "default": "normal"
+          },
+          "waitingSpeech": {
+            "type": "boolean",
+            "default": true
+          },
+          "automaticInterruption": {
+            "const": false,
+            "type": "boolean",
+            "default": false
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "wakeWord",
+          "profileId",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "RobotVoicePhase": {
+        "type": "string",
+        "enum": [
+          "off",
+          "starting",
+          "armed",
+          "listening",
+          "transcribing",
+          "thinking",
+          "synthesizing",
+          "speaking",
+          "followup",
+          "awaiting_confirmation",
+          "stopping",
+          "error"
+        ]
+      },
+      "RobotVoiceReadiness": {
+        "type": "object",
+        "properties": {
+          "ready": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "ready",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "RobotVoiceSession": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,96}$"
+          },
+          "generation": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "off",
+              "starting",
+              "armed",
+              "listening",
+              "transcribing",
+              "thinking",
+              "synthesizing",
+              "speaking",
+              "followup",
+              "awaiting_confirmation",
+              "stopping",
+              "error"
+            ]
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "leaseUntil": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "conversationId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,96}$"
+          },
+          "turnId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,96}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "transcript": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "answer": {
+            "type": "string"
+          },
+          "wakeSequence": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "microphoneOpen": {
+            "type": "boolean"
+          },
+          "stateFresh": {
+            "type": "boolean"
+          },
+          "cleanupConfirmed": {
+            "type": "boolean"
+          },
+          "awaitingConfirmation": {
+            "type": "boolean"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timings": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "ownedByClient": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "activity": {
+            "type": "string",
+            "maxLength": 160,
+            "default": ""
+          },
+          "waitingFeedback": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "type": "string",
+                "enum": [
+                  "disabled",
+                  "preparing",
+                  "ready",
+                  "unavailable"
+                ]
+              },
+              "readyClips": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "message": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "state",
+              "readyClips",
+              "message"
+            ],
+            "additionalProperties": false
+          },
+          "phaseStartedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "roundStartedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "generation",
+          "phase",
+          "expiresAt",
+          "leaseUntil",
+          "conversationId",
+          "turnId",
+          "transcript",
+          "answer",
+          "wakeSequence",
+          "microphoneOpen",
+          "stateFresh",
+          "cleanupConfirmed",
+          "awaitingConfirmation",
+          "error",
+          "timings",
+          "ownedByClient"
+        ],
+        "additionalProperties": false
+      },
+      "RobotVoiceStatus": {
+        "type": "object",
+        "properties": {
+          "settings": {
+            "type": "object",
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "conversation",
+                  "wake_only"
+                ],
+                "default": "conversation"
+              },
+              "transport": {
+                "type": "string",
+                "enum": [
+                  "http",
+                  "gateway"
+                ],
+                "default": "http"
+              },
+              "wakeWord": {
+                "type": "string",
+                "pattern": "^[\\u4e00-\\u9fff]{3,8}$"
+              },
+              "profileId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "silenceMs": {
+                "type": "integer",
+                "minimum": 450,
+                "maximum": 1500,
+                "default": 700
+              },
+              "idleToWakeSeconds": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 600
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "followupSeconds": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20,
+                "default": 12
+              },
+              "spokenReply": {
+                "type": "boolean",
+                "default": true
+              },
+              "speechSpeed": {
+                "type": "number",
+                "minimum": 0.9,
+                "maximum": 1.3,
+                "default": 1
+              },
+              "expressionStyle": {
+                "type": "string",
+                "enum": [
+                  "varied",
+                  "calm"
+                ],
+                "default": "varied"
+              },
+              "interaction": {
+                "type": "string",
+                "enum": [
+                  "expressions",
+                  "natural"
+                ],
+                "default": "expressions"
+              },
+              "motionAmplitude": {
+                "type": "string",
+                "enum": [
+                  "gentle",
+                  "normal",
+                  "wide"
+                ],
+                "default": "normal"
+              },
+              "waitingSpeech": {
+                "type": "boolean",
+                "default": true
+              },
+              "automaticInterruption": {
+                "const": false,
+                "type": "boolean",
+                "default": false
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "wakeWord",
+              "profileId",
+              "version"
+            ],
+            "additionalProperties": false
+          },
+          "session": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,96}$"
+                  },
+                  "generation": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0
+                  },
+                  "phase": {
+                    "type": "string",
+                    "enum": [
+                      "off",
+                      "starting",
+                      "armed",
+                      "listening",
+                      "transcribing",
+                      "thinking",
+                      "synthesizing",
+                      "speaking",
+                      "followup",
+                      "awaiting_confirmation",
+                      "stopping",
+                      "error"
+                    ]
+                  },
+                  "expiresAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "leaseUntil": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "conversationId": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,96}$"
+                  },
+                  "turnId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_-]{1,96}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "transcript": {
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "answer": {
+                    "type": "string"
+                  },
+                  "wakeSequence": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "microphoneOpen": {
+                    "type": "boolean"
+                  },
+                  "stateFresh": {
+                    "type": "boolean"
+                  },
+                  "cleanupConfirmed": {
+                    "type": "boolean"
+                  },
+                  "awaitingConfirmation": {
+                    "type": "boolean"
+                  },
+                  "error": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 300
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "timings": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "number",
+                      "minimum": 0
+                    }
+                  },
+                  "ownedByClient": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "activity": {
+                    "type": "string",
+                    "maxLength": 160,
+                    "default": ""
+                  },
+                  "waitingFeedback": {
+                    "type": "object",
+                    "properties": {
+                      "state": {
+                        "type": "string",
+                        "enum": [
+                          "disabled",
+                          "preparing",
+                          "ready",
+                          "unavailable"
+                        ]
+                      },
+                      "readyClips": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "message": {
+                        "type": "string",
+                        "maxLength": 300
+                      }
+                    },
+                    "required": [
+                      "state",
+                      "readyClips",
+                      "message"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "phaseStartedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "roundStartedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "id",
+                  "generation",
+                  "phase",
+                  "expiresAt",
+                  "leaseUntil",
+                  "conversationId",
+                  "turnId",
+                  "transcript",
+                  "answer",
+                  "wakeSequence",
+                  "microphoneOpen",
+                  "stateFresh",
+                  "cleanupConfirmed",
+                  "awaitingConfirmation",
+                  "error",
+                  "timings",
+                  "ownedByClient"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "waitingFeedback": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "type": "string",
+                "enum": [
+                  "disabled",
+                  "preparing",
+                  "ready",
+                  "unavailable"
+                ]
+              },
+              "readyClips": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "message": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "state",
+              "readyClips",
+              "message"
+            ],
+            "additionalProperties": false
+          },
+          "readiness": {
+            "type": "object",
+            "properties": {
+              "device": {
+                "type": "object",
+                "properties": {
+                  "ready": {
+                    "type": "boolean"
+                  },
+                  "message": {
+                    "type": "string",
+                    "maxLength": 300
+                  }
+                },
+                "required": [
+                  "ready",
+                  "message"
+                ],
+                "additionalProperties": false
+              },
+              "wake": {
+                "type": "object",
+                "properties": {
+                  "ready": {
+                    "type": "boolean"
+                  },
+                  "message": {
+                    "type": "string",
+                    "maxLength": 300
+                  }
+                },
+                "required": [
+                  "ready",
+                  "message"
+                ],
+                "additionalProperties": false
+              },
+              "asr": {
+                "type": "object",
+                "properties": {
+                  "ready": {
+                    "type": "boolean"
+                  },
+                  "message": {
+                    "type": "string",
+                    "maxLength": 300
+                  }
+                },
+                "required": [
+                  "ready",
+                  "message"
+                ],
+                "additionalProperties": false
+              },
+              "agent": {
+                "type": "object",
+                "properties": {
+                  "ready": {
+                    "type": "boolean"
+                  },
+                  "message": {
+                    "type": "string",
+                    "maxLength": 300
+                  }
+                },
+                "required": [
+                  "ready",
+                  "message"
+                ],
+                "additionalProperties": false
+              },
+              "tts": {
+                "type": "object",
+                "properties": {
+                  "ready": {
+                    "type": "boolean"
+                  },
+                  "message": {
+                    "type": "string",
+                    "maxLength": 300
+                  }
+                },
+                "required": [
+                  "ready",
+                  "message"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "device",
+              "wake",
+              "asr",
+              "agent",
+              "tts"
+            ],
+            "additionalProperties": false
+          },
+          "halfDuplex": {
+            "type": "boolean"
+          },
+          "bargeIn": {
+            "type": "object",
+            "properties": {
+              "ready": {
+                "type": "boolean"
+              },
+              "message": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "ready",
+              "message"
+            ],
+            "additionalProperties": false,
+            "default": {
+              "ready": false,
+              "message": "当前为半双工：回答时暂停收音，回答后继续倾听；可手动打断"
+            }
+          }
+        },
+        "required": [
+          "settings",
+          "session",
+          "readiness",
+          "halfDuplex"
+        ],
+        "additionalProperties": false
+      },
+      "RobotVoiceWorkerControl": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,96}$"
+          },
+          "generation": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "workerGeneration": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,96}$"
+          },
+          "connectionEpoch": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,96}$"
+          },
+          "leaseUntil": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Bounded authority window renewed by the owning visible page after authorization. Never extends beyond the active account session; renewal cannot revive an expired listener."
+          },
+          "settings": {
+            "type": "object",
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "conversation",
+                  "wake_only"
+                ],
+                "default": "conversation"
+              },
+              "transport": {
+                "type": "string",
+                "enum": [
+                  "http",
+                  "gateway"
+                ],
+                "default": "http"
+              },
+              "wakeWord": {
+                "type": "string",
+                "pattern": "^[\\u4e00-\\u9fff]{3,8}$"
+              },
+              "profileId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "silenceMs": {
+                "type": "integer",
+                "minimum": 450,
+                "maximum": 1500,
+                "default": 700
+              },
+              "idleToWakeSeconds": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 600
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "followupSeconds": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20,
+                "default": 12
+              },
+              "spokenReply": {
+                "type": "boolean",
+                "default": true
+              },
+              "speechSpeed": {
+                "type": "number",
+                "minimum": 0.9,
+                "maximum": 1.3,
+                "default": 1
+              },
+              "expressionStyle": {
+                "type": "string",
+                "enum": [
+                  "varied",
+                  "calm"
+                ],
+                "default": "varied"
+              },
+              "interaction": {
+                "type": "string",
+                "enum": [
+                  "expressions",
+                  "natural"
+                ],
+                "default": "expressions"
+              },
+              "motionAmplitude": {
+                "type": "string",
+                "enum": [
+                  "gentle",
+                  "normal",
+                  "wide"
+                ],
+                "default": "normal"
+              },
+              "waitingSpeech": {
+                "type": "boolean",
+                "default": true
+              },
+              "automaticInterruption": {
+                "const": false,
+                "type": "boolean",
+                "default": false
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "wakeWord",
+              "profileId",
+              "version"
+            ],
+            "additionalProperties": false
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "resumeListening": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "sessionId",
+          "generation",
+          "workerGeneration",
+          "connectionEpoch",
+          "leaseUntil",
+          "expiresAt",
+          "settings",
+          "enabled"
+        ],
+        "additionalProperties": false
+      },
+      "RobotVoiceWorkerExchange": {
+        "type": "object",
+        "properties": {
+          "generation": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "off",
+              "starting",
+              "armed",
+              "listening",
+              "transcribing",
+              "thinking",
+              "synthesizing",
+              "speaking",
+              "followup",
+              "awaiting_confirmation",
+              "stopping",
+              "error"
+            ]
+          },
+          "microphoneOpen": {
+            "type": "boolean"
+          },
+          "resourceState": {
+            "type": "string",
+            "enum": [
+              "idle",
+              "owned",
+              "uncertain"
+            ]
+          },
+          "wakeSequence": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sessionId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,96}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "workerGeneration": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,96}$"
+          },
+          "readiness": {
+            "type": "object",
+            "properties": {
+              "ready": {
+                "type": "boolean"
+              },
+              "message": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "ready",
+              "message"
+            ],
+            "additionalProperties": false
+          },
+          "duplexReadiness": {
+            "type": "object",
+            "properties": {
+              "ready": {
+                "type": "boolean"
+              },
+              "message": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "ready",
+              "message"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "generation",
+          "phase",
+          "microphoneOpen",
+          "resourceState",
+          "wakeSequence",
+          "error",
+          "sessionId",
+          "workerGeneration",
+          "readiness",
+          "duplexReadiness"
+        ],
+        "additionalProperties": false
+      },
+      "RobotVoiceReport": {
+        "type": "object",
+        "properties": {
+          "generation": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "off",
+              "starting",
+              "armed",
+              "listening",
+              "transcribing",
+              "thinking",
+              "synthesizing",
+              "speaking",
+              "followup",
+              "awaiting_confirmation",
+              "stopping",
+              "error"
+            ]
+          },
+          "microphoneOpen": {
+            "type": "boolean"
+          },
+          "resourceState": {
+            "type": "string",
+            "enum": [
+              "idle",
+              "owned",
+              "uncertain"
+            ]
+          },
+          "wakeSequence": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "workerGeneration": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,96}$"
+          },
+          "connectionEpoch": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,96}$"
+          }
+        },
+        "required": [
+          "generation",
+          "phase",
+          "microphoneOpen",
+          "resourceState",
+          "wakeSequence",
+          "error",
+          "workerGeneration",
+          "connectionEpoch"
+        ],
+        "additionalProperties": false
+      },
+      "RobotVoiceOutput": {
+        "type": "object",
+        "properties": {
+          "utteranceId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,96}$"
+          },
+          "generation": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "assetId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,96}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "done": {
+            "type": "boolean"
+          },
+          "assets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sequence": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "assetId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,96}$"
+                }
+              },
+              "required": [
+                "sequence",
+                "assetId"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 16
+          }
+        },
+        "required": [
+          "utteranceId",
+          "generation",
+          "assetId"
+        ],
+        "additionalProperties": false
+      },
+      "RobotVoiceReply": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "stopped": {
+                "const": true,
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "stopped"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "generation": {
+                "type": "integer",
+                "exclusiveMinimum": 0
+              },
+              "phase": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "starting",
+                  "armed",
+                  "listening",
+                  "transcribing",
+                  "thinking",
+                  "synthesizing",
+                  "speaking",
+                  "followup",
+                  "awaiting_confirmation",
+                  "stopping",
+                  "error"
+                ]
+              },
+              "output": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "utteranceId": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_-]{1,96}$"
+                      },
+                      "generation": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0
+                      },
+                      "assetId": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9_-]{1,96}$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "sequence": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "done": {
+                        "type": "boolean"
+                      },
+                      "assets": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "sequence": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "assetId": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9_-]{1,96}$"
+                            }
+                          },
+                          "required": [
+                            "sequence",
+                            "assetId"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "maxItems": 16
+                      }
+                    },
+                    "required": [
+                      "utteranceId",
+                      "generation",
+                      "assetId"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "error": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "awaitingConfirmation": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "generation",
+              "phase",
+              "output",
+              "error",
+              "awaitingConfirmation"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "RobotVoiceExchangeResult": {
+        "type": "object",
+        "properties": {
+          "control": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "sessionId": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,96}$"
+                  },
+                  "generation": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0
+                  },
+                  "workerGeneration": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,96}$"
+                  },
+                  "connectionEpoch": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,96}$"
+                  },
+                  "leaseUntil": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "expiresAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "settings": {
+                    "type": "object",
+                    "properties": {
+                      "mode": {
+                        "type": "string",
+                        "enum": [
+                          "conversation",
+                          "wake_only"
+                        ],
+                        "default": "conversation"
+                      },
+                      "transport": {
+                        "type": "string",
+                        "enum": [
+                          "http",
+                          "gateway"
+                        ],
+                        "default": "http"
+                      },
+                      "wakeWord": {
+                        "type": "string",
+                        "pattern": "^[\\u4e00-\\u9fff]{3,8}$"
+                      },
+                      "profileId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "silenceMs": {
+                        "type": "integer",
+                        "minimum": 450,
+                        "maximum": 1500,
+                        "default": 700
+                      },
+                      "idleToWakeSeconds": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 600
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null
+                      },
+                      "followupSeconds": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 20,
+                        "default": 12
+                      },
+                      "spokenReply": {
+                        "type": "boolean",
+                        "default": true
+                      },
+                      "speechSpeed": {
+                        "type": "number",
+                        "minimum": 0.9,
+                        "maximum": 1.3,
+                        "default": 1
+                      },
+                      "expressionStyle": {
+                        "type": "string",
+                        "enum": [
+                          "varied",
+                          "calm"
+                        ],
+                        "default": "varied"
+                      },
+                      "interaction": {
+                        "type": "string",
+                        "enum": [
+                          "expressions",
+                          "natural"
+                        ],
+                        "default": "expressions"
+                      },
+                      "motionAmplitude": {
+                        "type": "string",
+                        "enum": [
+                          "gentle",
+                          "normal",
+                          "wide"
+                        ],
+                        "default": "normal"
+                      },
+                      "waitingSpeech": {
+                        "type": "boolean",
+                        "default": true
+                      },
+                      "automaticInterruption": {
+                        "const": false,
+                        "type": "boolean",
+                        "default": false
+                      },
+                      "version": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "wakeWord",
+                      "profileId",
+                      "version"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "resumeListening": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "required": [
+                  "sessionId",
+                  "generation",
+                  "workerGeneration",
+                  "connectionEpoch",
+                  "leaseUntil",
+                  "expiresAt",
+                  "settings",
+                  "enabled"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reply": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "stopped": {
+                        "const": true,
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "stopped"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "generation": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0
+                      },
+                      "phase": {
+                        "type": "string",
+                        "enum": [
+                          "off",
+                          "starting",
+                          "armed",
+                          "listening",
+                          "transcribing",
+                          "thinking",
+                          "synthesizing",
+                          "speaking",
+                          "followup",
+                          "awaiting_confirmation",
+                          "stopping",
+                          "error"
+                        ]
+                      },
+                      "output": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "utteranceId": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9_-]{1,96}$"
+                              },
+                              "generation": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0
+                              },
+                              "assetId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "pattern": "^[A-Za-z0-9_-]{1,96}$"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "sequence": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "done": {
+                                "type": "boolean"
+                              },
+                              "assets": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "sequence": {
+                                      "type": "integer",
+                                      "minimum": 0
+                                    },
+                                    "assetId": {
+                                      "type": "string",
+                                      "pattern": "^[A-Za-z0-9_-]{1,96}$"
+                                    }
+                                  },
+                                  "required": [
+                                    "sequence",
+                                    "assetId"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "maxItems": 16
+                              }
+                            },
+                            "required": [
+                              "utteranceId",
+                              "generation",
+                              "assetId"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "error": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 300
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "awaitingConfirmation": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "generation",
+                      "phase",
+                      "output",
+                      "error",
+                      "awaitingConfirmation"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "control",
+          "reply"
+        ],
+        "additionalProperties": false
+      },
+      "RobotVoiceBridgeStatus": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,96}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "generation": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reportedGeneration": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "workerGeneration": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,96}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "connectionEpoch": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,96}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "off",
+              "starting",
+              "armed",
+              "listening",
+              "transcribing",
+              "thinking",
+              "synthesizing",
+              "speaking",
+              "followup",
+              "awaiting_confirmation",
+              "stopping",
+              "error"
+            ]
+          },
+          "microphoneOpen": {
+            "type": "boolean"
+          },
+          "resourceState": {
+            "type": "string",
+            "enum": [
+              "idle",
+              "owned",
+              "uncertain"
+            ]
+          },
+          "wakeSequence": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stateFresh": {
+            "type": "boolean"
+          },
+          "readiness": {
+            "type": "object",
+            "properties": {
+              "ready": {
+                "type": "boolean"
+              },
+              "message": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "ready",
+              "message"
+            ],
+            "additionalProperties": false
+          },
+          "duplexReadiness": {
+            "type": "object",
+            "properties": {
+              "ready": {
+                "type": "boolean"
+              },
+              "message": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "ready",
+              "message"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "sessionId",
+          "generation",
+          "reportedGeneration",
+          "workerGeneration",
+          "connectionEpoch",
+          "phase",
+          "microphoneOpen",
+          "resourceState",
+          "wakeSequence",
+          "error",
+          "stateFresh",
+          "readiness",
+          "duplexReadiness"
+        ],
+        "additionalProperties": false
+      },
+      "RobotVoiceStreamStart": {
+        "type": "object",
+        "properties": {
+          "generation": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "wakeSequence": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999
+          }
+        },
+        "required": [
+          "generation",
+          "wakeSequence"
+        ],
+        "additionalProperties": false
+      },
+      "RobotVoiceStreamEnd": {
+        "type": "object",
+        "properties": {
+          "generation": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "chunks": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 2000
+          },
+          "silenceMs": {
+            "type": "integer",
+            "minimum": 450,
+            "maximum": 2000
+          },
+          "heardSpeech": {
+            "const": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "generation",
+          "chunks",
+          "silenceMs",
+          "heardSpeech"
+        ],
+        "additionalProperties": false
+      },
+      "RobotVoicePlayback": {
+        "type": "object",
+        "properties": {
+          "generation": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 64
+          },
+          "assetId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,96}$"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "started",
+              "finished",
+              "interrupted",
+              "failed"
+            ]
+          }
+        },
+        "required": [
+          "generation",
+          "sequence",
+          "assetId",
+          "state"
+        ],
+        "additionalProperties": false
+      },
+      "RobotVoiceDiagnostics": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 96
+                },
+                "occurredAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "phase": {
+                  "type": "string",
+                  "enum": [
+                    "off",
+                    "starting",
+                    "armed",
+                    "listening",
+                    "transcribing",
+                    "thinking",
+                    "synthesizing",
+                    "speaking",
+                    "followup",
+                    "awaiting_confirmation",
+                    "stopping",
+                    "error"
+                  ]
+                },
+                "message": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                },
+                "automaticInterruption": {
+                  "type": "boolean"
+                },
+                "transport": {
+                  "type": "string",
+                  "enum": [
+                    "http",
+                    "gateway"
+                  ]
+                },
+                "timings": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "occurredAt",
+                "phase",
+                "message",
+                "automaticInterruption",
+                "transport",
+                "timings"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 10
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "RobotVoiceFeedbackInput": {
+        "type": "object",
+        "properties": {
+          "generation": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "utteranceId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,96}$"
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "transcribing",
+              "thinking",
+              "synthesizing"
+            ]
+          }
+        },
+        "required": [
+          "generation",
+          "utteranceId",
+          "phase"
+        ],
+        "additionalProperties": false
+      },
+      "RobotVoiceFeedback": {
+        "type": "object",
+        "properties": {
+          "generation": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "utteranceId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,96}$"
+          },
+          "assetId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,96}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "generation",
+          "utteranceId",
+          "assetId",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "RobotVoiceGatewaySettingsInput": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "origin": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "voiceId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]{1,80}$"
+          },
+          "apiKey": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512,
+                "pattern": "^[\\x21-\\x7e]+$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "transferConsent": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "expectedVersion",
+          "origin",
+          "voiceId",
+          "transferConsent"
+        ],
+        "additionalProperties": false
+      },
+      "RobotVoiceGatewaySettings": {
+        "type": "object",
+        "properties": {
+          "origin": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "voiceId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]{1,80}$"
+          },
+          "transferConsent": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "hasApiKey": {
+            "type": "boolean"
+          },
+          "integration": {
+            "const": "streaming",
+            "type": "string"
+          }
+        },
+        "required": [
+          "origin",
+          "voiceId",
+          "transferConsent",
+          "version",
+          "hasApiKey",
+          "integration"
+        ],
+        "additionalProperties": false
+      },
+      "RobotVoiceGatewayCheckInput": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "expectedVersion"
+        ],
+        "additionalProperties": false
+      },
+      "RobotVoiceGatewayCheck": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reachable": {
+            "type": "boolean"
+          },
+          "asrConnected": {
+            "type": "boolean"
+          },
+          "ttsConnected": {
+            "type": "boolean"
+          },
+          "inferenceVerified": {
+            "const": false,
+            "type": "boolean"
+          },
+          "robotPlaybackVerified": {
+            "const": false,
+            "type": "boolean"
+          },
+          "streamingAsr": {
+            "type": "boolean"
+          },
+          "streamingTts": {
+            "type": "boolean"
+          },
+          "halfDuplex": {
+            "type": "boolean"
+          },
+          "defaultVoice": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "speed": {
+            "type": "object",
+            "properties": {
+              "supported": {
+                "type": "boolean"
+              },
+              "min": {
+                "type": "number"
+              },
+              "max": {
+                "type": "number"
+              },
+              "default": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "supported",
+              "min",
+              "max",
+              "default"
+            ],
+            "additionalProperties": false,
+            "default": {
+              "supported": false,
+              "min": 1,
+              "max": 1,
+              "default": 1
+            }
+          },
+          "voices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "voiceId": {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                "label": {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                "available": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "voiceId",
+                "label",
+                "available"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 64
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "version",
+          "checkedAt",
+          "reachable",
+          "asrConnected",
+          "ttsConnected",
+          "inferenceVerified",
+          "robotPlaybackVerified",
+          "streamingAsr",
+          "streamingTts",
+          "halfDuplex",
+          "defaultVoice",
+          "voices",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "RobotSpeechSettingsInput": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "asr": {
+            "type": "object",
+            "properties": {
+              "provider": {
+                "type": "string",
+                "enum": [
+                  "bailian",
+                  "custom",
+                  "siliconflow",
+                  "local"
+                ]
+              },
+              "apiBaseUrl": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "model": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160,
+                "pattern": "^[A-Za-z0-9._:/-]+$"
+              },
+              "cloudConsent": {
+                "type": "boolean"
+              },
+              "apiKey": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512,
+                    "pattern": "^[\\x21-\\x7e]+$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "provider",
+              "apiBaseUrl",
+              "model",
+              "cloudConsent"
+            ],
+            "additionalProperties": false
+          },
+          "tts": {
+            "type": "object",
+            "properties": {
+              "provider": {
+                "type": "string",
+                "enum": [
+                  "system",
+                  "siliconflow",
+                  "local"
+                ]
+              },
+              "apiBaseUrl": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "model": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160,
+                "pattern": "^[A-Za-z0-9._:/-]+$"
+              },
+              "voice": {
+                "type": "string",
+                "maxLength": 160
+              },
+              "speed": {
+                "type": "number",
+                "minimum": 0.5,
+                "maximum": 2
+              },
+              "useAsrKey": {
+                "type": "boolean"
+              },
+              "cloudConsent": {
+                "type": "boolean"
+              },
+              "paidConsent": {
+                "type": "boolean"
+              },
+              "apiKey": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512,
+                    "pattern": "^[\\x21-\\x7e]+$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "provider",
+              "apiBaseUrl",
+              "model",
+              "voice",
+              "speed",
+              "useAsrKey",
+              "cloudConsent",
+              "paidConsent"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "expectedVersion",
+          "asr",
+          "tts"
+        ],
+        "additionalProperties": false
+      },
+      "RobotSpeechSettings": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "asr": {
+            "type": "object",
+            "properties": {
+              "provider": {
+                "type": "string",
+                "enum": [
+                  "bailian",
+                  "custom",
+                  "siliconflow",
+                  "local"
+                ]
+              },
+              "apiBaseUrl": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "model": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160,
+                "pattern": "^[A-Za-z0-9._:/-]+$"
+              },
+              "cloudConsent": {
+                "type": "boolean"
+              },
+              "hasApiKey": {
+                "type": "boolean"
+              },
+              "credentialSource": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "saved",
+                  "environment",
+                  "asr"
+                ]
+              }
+            },
+            "required": [
+              "provider",
+              "apiBaseUrl",
+              "model",
+              "cloudConsent",
+              "hasApiKey",
+              "credentialSource"
+            ],
+            "additionalProperties": false
+          },
+          "tts": {
+            "type": "object",
+            "properties": {
+              "provider": {
+                "type": "string",
+                "enum": [
+                  "system",
+                  "siliconflow",
+                  "local"
+                ]
+              },
+              "apiBaseUrl": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "model": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160,
+                "pattern": "^[A-Za-z0-9._:/-]+$"
+              },
+              "voice": {
+                "type": "string",
+                "maxLength": 160
+              },
+              "speed": {
+                "type": "number",
+                "minimum": 0.5,
+                "maximum": 2
+              },
+              "useAsrKey": {
+                "type": "boolean"
+              },
+              "cloudConsent": {
+                "type": "boolean"
+              },
+              "paidConsent": {
+                "type": "boolean"
+              },
+              "hasApiKey": {
+                "type": "boolean"
+              },
+              "credentialSource": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "saved",
+                  "environment",
+                  "asr"
+                ]
+              }
+            },
+            "required": [
+              "provider",
+              "apiBaseUrl",
+              "model",
+              "voice",
+              "speed",
+              "useAsrKey",
+              "cloudConsent",
+              "paidConsent",
+              "hasApiKey",
+              "credentialSource"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "version",
+          "asr",
+          "tts"
+        ],
+        "additionalProperties": false
+      },
+      "RobotSpeechCheckInput": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "target": {
+            "type": "string",
+            "enum": [
+              "asr",
+              "tts"
+            ]
+          }
+        },
+        "required": [
+          "expectedVersion",
+          "target"
+        ],
+        "additionalProperties": false
+      },
+      "RobotSpeechCheck": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "enum": [
+              "asr",
+              "tts"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "ready": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "target",
+          "version",
+          "ready",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "RobotSpeechPreviewInput": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "expectedVersion"
+        ],
+        "additionalProperties": false
+      },
+      "RobotSystemVoices": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "voices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "maxLength": 160
+                },
+                "language": {
+                  "type": "string",
+                  "maxLength": 32
+                }
+              },
+              "required": [
+                "name",
+                "language"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "available",
+          "message",
+          "voices"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

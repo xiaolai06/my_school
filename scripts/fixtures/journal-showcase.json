@@ -1,0 +1,238 @@
+[
+  {
+    "key": "showcase-2026-10-01-diary",
+    "kind": "diary",
+    "journalDate": "2026-10-01",
+    "localTime": "08:35",
+    "title": "把一天拆成小格子",
+    "content": "# 今日记录\n\n把待办写在纸上，才发现一上午没有想象中那么紧。先去教室听完两节课，再到食堂慢慢吃午饭，留了半小时把课堂里没听懂的部分补起来。窗边有一点风，翻书时纸页轻轻响，心也跟着安静下来。\n\n- [x] 整理课堂笔记\n- [ ] 给明天的阅读留出时间\n\n傍晚走回宿舍时，天色还亮，路上的树影被拉得很长。今天没有什么大事，能按自己的节奏完成几件小事，已经让人觉得踏实。",
+    "format": "markdown",
+    "tags": [
+      "示例存档",
+      "校园日常",
+      "学习"
+    ],
+    "mood": "good",
+    "weather": "晴",
+    "location": "校园教学区",
+    "mediaIds": [],
+    "coverMediaId": null,
+    "photoScene": "campus"
+  },
+  {
+    "key": "showcase-2026-10-01-note",
+    "kind": "note",
+    "journalDate": "2026-10-01",
+    "localTime": "21:10",
+    "title": "留给明天的提醒",
+    "content": "有些问题不必立刻想出答案。先把它们写下来，睡一觉再回来看，思路或许会松一点。",
+    "format": "markdown",
+    "tags": [
+      "示例存档",
+      "灵感"
+    ],
+    "mood": "neutral",
+    "weather": "晴",
+    "location": "宿舍",
+    "mediaIds": [],
+    "coverMediaId": null,
+    "photoScene": null
+  },
+  {
+    "key": "showcase-2026-10-02-diary",
+    "kind": "diary",
+    "journalDate": "2026-10-02",
+    "localTime": "14:20",
+    "title": "给时间留一点空白",
+    "content": "上午试着把零散的安排放进一个简单的节奏里，发现预留空白比排满每个小时更有用。\n\n| 时段 | 安排 |\n| --- | --- |\n| 上午 | 听课、记下疑问 |\n| 午后 | 去图书馆读书 |\n| 晚上 | 散步后整理思路 |\n\n下午读到一半时有点走神，就合上书到走廊透气。回来以后效率反而好了些。计划只是提醒，不是催促；给自己留出调整的余地，整天就没那么像赶路。",
+    "format": "markdown",
+    "tags": [
+      "示例存档",
+      "学习",
+      "成长"
+    ],
+    "mood": "neutral",
+    "weather": "多云",
+    "location": "图书馆",
+    "mediaIds": [],
+    "coverMediaId": null,
+    "photoScene": "library"
+  },
+  {
+    "key": "showcase-2026-10-02-note",
+    "kind": "note",
+    "journalDate": "2026-10-02",
+    "localTime": "22:05",
+    "title": "短短的观察",
+    "content": "休息不是把时间浪费掉，而是让下一段专注有地方开始。走几分钟，也算认真照顾自己。",
+    "format": "markdown",
+    "tags": [
+      "示例存档",
+      "心情"
+    ],
+    "mood": "good",
+    "weather": "多云",
+    "location": "宿舍",
+    "mediaIds": [],
+    "coverMediaId": null,
+    "photoScene": null
+  },
+  {
+    "key": "showcase-2026-10-03-diary-morning",
+    "kind": "diary",
+    "journalDate": "2026-10-03",
+    "localTime": "09:00",
+    "title": "周末的慢速开始",
+    "content": "周末早上没有设很紧的计划，醒来后先把桌面收拾干净，再泡了一杯温水。桌上几本书原本堆在一起，分开摆好以后，看起来连今天要做的事也清楚了。\n\n读书时把手机放到抽屉里，注意力果然更容易回来。中间停下来活动肩膀，望一会儿窗外，再继续读。慢一点并不等于没有进展，能把眼前这一页真正读懂，就算完成了一小步。",
+    "format": "markdown",
+    "tags": [
+      "示例存档",
+      "成长",
+      "校园日常"
+    ],
+    "mood": "good",
+    "weather": "有风",
+    "location": "宿舍",
+    "mediaIds": [],
+    "coverMediaId": null,
+    "photoScene": null
+  },
+  {
+    "key": "showcase-2026-10-03-diary-evening",
+    "kind": "diary",
+    "journalDate": "2026-10-03",
+    "localTime": "18:40",
+    "title": "把普通的一天收好",
+    "content": "傍晚沿着校园里熟悉的小路走了一圈，风比中午凉一些，吹散了屋里坐久后的闷。路上有人抱着书赶去自习，也有人慢慢聊天，各自有各自的步子。\n\n回到房间后写下几件今天值得记住的小事：读完了几页一直搁着的书，认真吃了一顿饭，也给自己留了休息的时间。它们都不算特别，却让这一天有了柔和的边界。明天继续往前走，今晚先好好睡一觉。",
+    "format": "markdown",
+    "tags": [
+      "示例存档",
+      "心情",
+      "校园日常"
+    ],
+    "mood": "good",
+    "weather": "晴",
+    "location": "校园步道",
+    "mediaIds": [],
+    "coverMediaId": null,
+    "photoScene": "lake"
+  },
+  {
+    "key": "showcase-2026-09-04-diary",
+    "kind": "diary",
+    "journalDate": "2026-09-04",
+    "localTime": "16:15",
+    "title": "安静读完一章",
+    "content": "下午在图书馆找了个靠窗的位置，原本只打算读几页，后来顺着章节一路看完。遇到不明白的地方先做了标记，没有急着翻答案，合上书后再回想，反而能说出自己卡在哪里。\n\n窗外的光慢慢变软，馆里偶尔传来翻页声。离开前把桌面恢复整齐，也把借阅到期日记进日历。学习有时不靠突然的冲刺，而是把注意力一次次带回手边；今天这样安安静静地读完一章，已经很满足。",
+    "format": "markdown",
+    "tags": [
+      "示例存档",
+      "学习",
+      "专注"
+    ],
+    "mood": "good",
+    "weather": "阴",
+    "location": "图书馆阅览区",
+    "mediaIds": [],
+    "coverMediaId": null,
+    "photoScene": "library"
+  },
+  {
+    "key": "showcase-2026-09-13-note",
+    "kind": "note",
+    "journalDate": "2026-09-13",
+    "localTime": "20:30",
+    "title": "一句话备忘",
+    "content": "把大目标拆成今天能做的一小步，进度就不再只是写在纸上的愿望。",
+    "format": "markdown",
+    "tags": [
+      "示例存档",
+      "成长"
+    ],
+    "mood": "neutral",
+    "weather": "小雨",
+    "location": "宿舍",
+    "mediaIds": [],
+    "coverMediaId": null,
+    "photoScene": null
+  },
+  {
+    "key": "showcase-2026-09-20-diary",
+    "kind": "diary",
+    "journalDate": "2026-09-20",
+    "localTime": "11:25",
+    "title": "一顿简单的午饭",
+    "content": "中午和同学在校园食堂吃饭，大家聊的都是最近看过的书和周末的小安排，没有急着赶去下一个地方。饭菜很普通，却因为坐下来慢慢吃而显得格外舒服。\n\n饭后一起把餐盘送回回收处，再沿着有树荫的路走了一段。聊天时听到一个新的选书建议，顺手记在备忘里。这样的相处不需要精心安排，彼此分享一点日常，就能让忙碌的学期多出一些轻松的空隙。",
+    "format": "markdown",
+    "tags": [
+      "示例存档",
+      "朋友",
+      "美食"
+    ],
+    "mood": "good",
+    "weather": "晴",
+    "location": "校园食堂",
+    "mediaIds": [],
+    "coverMediaId": null,
+    "photoScene": null
+  },
+  {
+    "key": "showcase-2026-09-28-note",
+    "kind": "note",
+    "journalDate": "2026-09-28",
+    "localTime": "19:45",
+    "title": "关于专注",
+    "content": "读不进去时先离开座位走一小圈。回来再看，句子还是那些句子，脑子却多了一点空间。",
+    "format": "markdown",
+    "tags": [
+      "示例存档",
+      "学习"
+    ],
+    "mood": "neutral",
+    "weather": "有风",
+    "location": "校园步道",
+    "mediaIds": [],
+    "coverMediaId": null,
+    "photoScene": null
+  },
+  {
+    "key": "showcase-2025-10-03-diary",
+    "kind": "diary",
+    "journalDate": "2025-10-03",
+    "localTime": "17:10",
+    "title": "湖边的晚风",
+    "content": "傍晚经过湖边，天色从亮蓝慢慢变成淡金色，水面把云影接住又轻轻推开。沿岸的长椅空着几张，坐下时才发现一天里积攒的杂念也跟着安静下来。\n\n没有特别想做的事，就看了一会儿水面，再沿着步道慢慢走回去。路灯亮起时，远处的树影变得柔和。偶尔给行程留一段没有目的的路，也能重新听见自己的节奏。回去后准备整理书桌，把明天要看的材料放在最上面。",
+    "format": "markdown",
+    "tags": [
+      "示例存档",
+      "心情",
+      "散步"
+    ],
+    "mood": "neutral",
+    "weather": "多云",
+    "location": "校园湖畔",
+    "mediaIds": [],
+    "coverMediaId": null,
+    "photoScene": "lake"
+  },
+  {
+    "key": "showcase-2024-10-03-diary",
+    "kind": "diary",
+    "journalDate": "2024-10-03",
+    "localTime": "20:05",
+    "title": "新的学期，慢慢来",
+    "content": "开学后的日子像刚摊开的地图，课程、教室和新的作息都还需要熟悉。今天把课表抄进本子，也在每门课旁边留了空白，方便记下之后冒出来的问题。\n\n整理书包时翻到一张空白便签，便写下提醒：先把眼前的事做好，再决定下一步往哪里走。未来暂时不必一次想清楚。晚上把桌面收拾好，给明早准备了书和水杯。愿这个学期能保持好奇，也能在忙的时候记得停下来呼吸。",
+    "format": "markdown",
+    "tags": [
+      "示例存档",
+      "成长",
+      "学习"
+    ],
+    "mood": "neutral",
+    "weather": "晴",
+    "location": "宿舍",
+    "mediaIds": [],
+    "coverMediaId": null,
+    "photoScene": null
+  }
+]

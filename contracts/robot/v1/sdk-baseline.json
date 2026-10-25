@@ -1,0 +1,41 @@
+{
+  "contractVersion": 1,
+  "baselineId": "watcherobot-0.1.10-local-2026-10-02",
+  "recordedAt": "2026-10-02T10:44:21.684212Z",
+  "pythonVersion": "3.11.16",
+  "sdkVersion": "0.1.10",
+  "sourceSha256": {
+    "__init__.py": "544c824e58ae74ebfd2828da5d56db3633d2afe5f2ec36fc796fcd94cfb66be5",
+    "application/context.py": "1cd5e9fb473306dcf4f9418fd5407aa5a1bea2da50a5e599560e7e5ff7b87055",
+    "robot.py": "b39550c9f34efad426b3076f9f2d5591e2ee2d3a4bf67002837e731dfb80fc8a",
+    "job.py": "9da64a9efee864be96fb4668b77a63e3a073f547bdb9878dec87874b0feef223",
+    "audio.py": "c2826daa5aeaf026faebdb93d99911df3329093a8a538f4927ffb9767da3e240",
+    "inputs.py": "b90bae604cc7110980c35c8b075221d4c2245b7222fd1616edbec24637caa646",
+    "runtime/daemon/control/rest.py": "72fe65f300578aefff28bd9ddfe63c940551dcce35c75c841245fa9ebc3f0bfa",
+    "cli.py": "853ad44837c00998499ad33b15c517455e38487dfe1fdb7722de5162324bae31"
+  },
+  "fingerprintSha256": "79cf60855ef02ca49619ea502a83ec2294a5071ea4e586dbc2a53e2812d06045",
+  "fingerprintAlgorithm": "sha256(UTF8(JSON({sdkVersion,sourceSha256},sort_keys=True,separators=(comma,colon))))",
+  "managedEntrypoint": "ApplicationContext.from_environment",
+  "forbiddenLegacyEntrypoint": "WatcheRobot.connect",
+  "captureWithFeedbackAvailable": false,
+  "microphoneRawEncoding": "opus",
+  "microphonePcmFormat": {
+    "sampleRateHz": 16000,
+    "channels": 1,
+    "sampleWidthBytes": 2,
+    "encoding": "pcm_s16le"
+  },
+  "speakerPcmFormat": {
+    "sampleRateHz": 24000,
+    "channels": 1,
+    "sampleWidthBytes": 2,
+    "encoding": "pcm_s16le",
+    "maxBytes": 4194304
+  },
+  "runtimeBuildId": null,
+  "firmwareVersions": null,
+  "sdResourceVersion": null,
+  "hardwareAcceptance": "not_run",
+  "sourceHashesAreReleaseSignatures": false
+}

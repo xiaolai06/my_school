@@ -79,12 +79,19 @@ function main(): void {
   });
 
   /** 优雅关闭：先停止接收新连接，再关闭数据库。 */
+  let shuttingDown = false;
   const shutdown = (signal: string) => {
+    if (shuttingDown) return;
+    shuttingDown = true;
     logger.info(`收到 ${signal}，开始优雅关闭`);
-    server.close(() => {
+    const connectionsClosed = new Promise<void>((resolve) => server.close(() => resolve()));
+    void Promise.all([connectionsClosed, app.locals.campusService.shutdown().then(()=>app.locals.robotVoiceService.shutdown()).then(() => app.locals.assistantService.shutdown())]).then(() => {
       closeDb();
       logger.info('已安全退出');
       process.exit(0);
+    }).catch(() => {
+      logger.error('助手活动轮次未能安全结束，退出服务并保留数据库');
+      process.exit(1);
     });
     // 兜底：10 秒内没关完就强制退出，避免容器停不下来
     setTimeout(() => {

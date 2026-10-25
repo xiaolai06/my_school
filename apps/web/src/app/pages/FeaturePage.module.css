@@ -1,13 +1,14 @@
-.banner { position: relative; overflow: hidden; min-height: 165px; border-radius: 18px; border: 1px solid white; background: #e0f2ff; }
-.campus { position: absolute; inset: 0; width: 100%; height: 100%; }
-.bannerCopy { position: relative; z-index: 1; padding: 30px 32px; background: linear-gradient(90deg, rgb(231 245 255 / .97), rgb(231 245 255 / .65) 50%, transparent); }
-.bannerCopy p { font-size: 11px; letter-spacing: 1px; color: #597c9e; }
-.bannerCopy h1 { font-size: 30px; color: #102655; margin: 4px 0; }
-.bannerCopy span { color: #456482; font-size: 13px; }
-.card { margin-top: 18px; display: flex; align-items: center; flex-direction: column; min-height: 440px; padding: 42px 24px; border: 1px solid #e4edf8; border-radius: 18px; background: white; text-align: center; }
-.robot { width: 140px; height: 145px; }
-.badge { font-size: 12px; padding: 4px 10px; border-radius: 8px; background: #eef6ff; color: #3c75b1; margin-top: 16px; }
-.card h2 { font-size: 20px; margin: 12px 0 9px; color: #102655; }
-.card p { max-width: 420px; color: #607695; font-size: 14px; line-height: 1.9; }
-.back { display: flex; align-items: center; gap: 8px; padding: 10px 18px; min-height: 44px; background: #edf6ff; border-radius: 10px; margin-top: 24px; }
-@media (max-width: 640px) { .bannerCopy { padding: 24px; } .bannerCopy h1 { font-size: 25px; } .card { padding: 32px 20px; } .card h2 { font-size: 18px; } }
+.page { min-width: 0; }
+/* 只保留与模块主题呼应的手写短句，避免品牌、标题、说明堆叠占位。 */
+.banner { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 0 12px; }
+.themeIcon { width: 24px; height: 24px; color: #6e91b8; opacity: .8; flex-shrink: 0; }
+.motto { position: relative; color: var(--campus-script-ink); font-family: var(--campus-script-font); font-size: 26px; font-weight: 500; letter-spacing: 1.5px; line-height: 1.5; text-wrap: balance; }
+.motto::after { content: ''; position: absolute; right: 1px; bottom: -5px; width: 72px; height: 6px; border-bottom: 1px solid #92b1cf; border-radius: 50%; transform: rotate(-4deg); opacity: .6; }
+.card { margin-top: 16px; display: flex; align-items: center; flex-direction: column; min-height: 330px; padding: 24px; border: 1px solid var(--shell-border); border-radius: 20px; background: rgb(255 255 255 / .98); box-shadow: 0 4px 22px rgb(42 70 112 / .035); text-align: center; }
+.robot { width: 92px; height: 96px; }
+.badge { font-size: 12px; padding: 4px 10px; border-radius: 8px; background: #eef6ff; color: var(--shell-link); margin-top: 14px; }
+.card h2 { font-size: 20px; margin: 12px 0 9px; color: var(--shell-ink); }
+.card p { max-width: 420px; color: var(--shell-muted); font-size: 14px; line-height: 1.9; text-wrap: pretty; }
+.back { display: flex; align-items: center; gap: 8px; padding: 10px 18px; min-height: 44px; background: #edf6ff; color: var(--shell-link); border: 1px solid #e1ecfa; border-radius: 12px; margin-top: 22px; }
+.back:hover { background: #e4f0ff; color: var(--shell-blue); }
+@container (max-width: 680px) { .banner { padding-block: 10px; } .motto { font-size: 24px; letter-spacing: 1px; } .card { min-height: 310px; padding: 24px 20px; border-radius: 18px; } .card h2 { font-size: 18px; } }

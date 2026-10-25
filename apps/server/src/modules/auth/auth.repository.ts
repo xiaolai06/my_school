@@ -199,12 +199,20 @@ export function createAuthRepository(
 
   function insertRefreshToken(input: {
     userId: string;
+    sessionId?: string;
     jti: string;
     token: string;
     expiresAt: Date;
     userAgent: string | null;
     ipAddress: string | null;
   }): void {
+    withTransaction(() => {
+    if (input.sessionId) {
+      execute('INSERT OR IGNORE INTO auth_sessions(id, user_id, expires_at) VALUES (?, ?, ?)',
+        input.sessionId, input.userId, input.expiresAt.toISOString());
+      execute('UPDATE auth_sessions SET expires_at = ? WHERE id = ? AND user_id = ? AND revoked_at IS NULL',
+        input.expiresAt.toISOString(), input.sessionId, input.userId);
+    }
     execute(
       `INSERT INTO refresh_tokens
          (id, user_id, jti, token_hash, expires_at, user_agent, ip_address, created_at)
@@ -212,6 +220,7 @@ export function createAuthRepository(
       randomUUID(), input.userId, input.jti, hashRefreshToken(input.token),
       input.expiresAt.toISOString(), input.userAgent, input.ipAddress, nowIso(),
     );
+    });
   }
 
   function findRefreshTokenByJti(jti: string): RefreshTokenRow | undefined {
@@ -222,16 +231,22 @@ export function createAuthRepository(
     execute('UPDATE refresh_tokens SET revoked_at = ? WHERE jti = ? AND revoked_at IS NULL', nowIso(), jti);
   }
 
+  function revokeAuthSession(sessionId: string): void {
+    execute('UPDATE auth_sessions SET revoked_at = ?, version = version + 1 WHERE id = ? AND revoked_at IS NULL', nowIso(), sessionId);
+  }
+
   function revokeAllRefreshTokens(userId: string): number {
-    return execute(
-      'UPDATE refresh_tokens SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL', nowIso(), userId,
-    );
+    return withTransaction(() => {
+      execute('UPDATE auth_sessions SET revoked_at = ?, version = version + 1 WHERE user_id = ? AND revoked_at IS NULL', nowIso(), userId);
+      return execute('UPDATE refresh_tokens SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL', nowIso(), userId);
+    });
   }
 
   /** 条件更新与新令牌插入在同一事务内，插入失败必须保留旧令牌。 */
   function rotateRefreshToken(input: {
     userId: string;
     oldJti: string;
+    sessionId?: string;
     newJti: string;
     newToken: string;
     expiresAt: Date;
@@ -256,7 +271,7 @@ export function createAuthRepository(
         return 'replayed';
       }
       insertRefreshToken({
-        userId: input.userId, jti: input.newJti, token: input.newToken,
+        userId: input.userId, sessionId: input.sessionId, jti: input.newJti, token: input.newToken,
         expiresAt: input.expiresAt, userAgent: input.userAgent, ipAddress: input.ipAddress,
       });
       return 'rotated';
@@ -308,7 +323,7 @@ export function createAuthRepository(
     findUserById, findUserByStudentNo, findUserByIdentifier, findRegistrationConflicts, insertUser,
     insertVerificationCode, findLatestActiveCode, findLastCodeSentAt, consumeVerificationCode,
     incrementCodeAttempts, insertRefreshToken, findRefreshTokenByJti, rotateRefreshToken,
-    revokeRefreshToken, revokeAllRefreshTokens, applyPasswordReset, recordAuthEvent,
+    revokeRefreshToken, revokeAuthSession, revokeAllRefreshTokens, applyPasswordReset, recordAuthEvent,
   };
 }
 

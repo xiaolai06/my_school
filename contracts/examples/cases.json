@@ -1,0 +1,1986 @@
+{
+  "contractVersion": 1,
+  "description": "Synthetic schema fixtures only. Not live users, devices, files, credentials or runtime test results.",
+  "cases": [
+    {
+      "id": "task-create",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/TaskCreate",
+      "expectedValid": true,
+      "value": {
+        "title": "提交实验报告",
+        "scope": {
+          "kind": "personal",
+          "organizationId": null
+        },
+        "plannedDate": "2026-10-03",
+        "dueAt": "2026-10-03T10:00:00Z",
+        "priority": "high",
+        "source": {
+          "kind": "manual",
+          "id": null
+        }
+      },
+      "operationId": "tasksCreate"
+    },
+    {
+      "id": "task-patch",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/TaskPatch",
+      "expectedValid": true,
+      "value": {
+        "expectedVersion": 1,
+        "title": "完善实验报告"
+      },
+      "operationId": "tasksUpdate"
+    },
+    {
+      "id": "task-object",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/Task",
+      "expectedValid": true,
+      "value": {
+        "id": "task_example",
+        "version": 1,
+        "createdAt": "2026-10-02T10:00:00Z",
+        "updatedAt": "2026-10-02T10:00:00Z",
+        "ownerUserId": "user_example",
+        "title": "提交实验报告",
+        "description": "",
+        "scope": {
+          "kind": "personal",
+          "organizationId": null
+        },
+        "projectId": null,
+        "courseId": null,
+        "assigneeId": "user_example",
+        "plannedDate": "2026-10-03",
+        "dueAt": "2026-10-03T10:00:00Z",
+        "priority": "high",
+        "requiresReview": false,
+        "source": {
+          "kind": "manual",
+          "id": null
+        },
+        "status": "open",
+        "completedAt": null
+      }
+    },
+    {
+      "id": "task-list-response",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/tasksListResponse",
+      "expectedValid": true,
+      "value": {
+        "ok": true,
+        "data": {
+          "items": [
+            {
+              "id": "task_example",
+              "version": 1,
+              "createdAt": "2026-10-02T10:00:00Z",
+              "updatedAt": "2026-10-02T10:00:00Z",
+              "ownerUserId": "user_example",
+              "title": "提交实验报告",
+              "description": "",
+              "scope": {
+                "kind": "personal",
+                "organizationId": null
+              },
+              "projectId": null,
+              "courseId": null,
+              "assigneeId": "user_example",
+              "plannedDate": "2026-10-03",
+              "dueAt": "2026-10-03T10:00:00Z",
+              "priority": "high",
+              "requiresReview": false,
+              "source": {
+                "kind": "manual",
+                "id": null
+              },
+              "status": "open",
+              "completedAt": null
+            }
+          ],
+          "nextCursor": null,
+          "hasMore": false
+        },
+        "meta": {
+          "contractVersion": 1,
+          "requestId": "req_example",
+          "serverTime": "2026-10-02T10:00:00Z",
+          "eventCursor": "cursor_user_example"
+        }
+      },
+      "operationId": "tasksList"
+    },
+    {
+      "id": "task-owner-spoof-rejected",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/TaskCreate",
+      "expectedValid": false,
+      "value": {
+        "title": "提交实验报告",
+        "scope": {
+          "kind": "personal",
+          "organizationId": null
+        },
+        "plannedDate": "2026-10-03",
+        "dueAt": "2026-10-03T10:00:00Z",
+        "priority": "high",
+        "source": {
+          "kind": "manual",
+          "id": null
+        },
+        "ownerUserId": "other_user"
+      }
+    },
+    {
+      "id": "task-empty-patch-rejected",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/TaskPatch",
+      "expectedValid": false,
+      "value": {
+        "expectedVersion": 1
+      }
+    },
+    {
+      "id": "version-zero-rejected",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/TaskPatch",
+      "expectedValid": false,
+      "value": {
+        "expectedVersion": 0,
+        "title": "invalid"
+      }
+    },
+    {
+      "id": "due-offset-not-canonical",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/TaskCreate",
+      "expectedValid": false,
+      "value": {
+        "title": "提交实验报告",
+        "scope": {
+          "kind": "personal",
+          "organizationId": null
+        },
+        "plannedDate": "2026-10-03",
+        "dueAt": "2026-10-03T18:00:00+08:00",
+        "priority": "high",
+        "source": {
+          "kind": "manual",
+          "id": null
+        }
+      }
+    },
+    {
+      "id": "invalid-date-only",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/TaskCreate",
+      "expectedValid": false,
+      "value": {
+        "title": "提交实验报告",
+        "scope": {
+          "kind": "personal",
+          "organizationId": null
+        },
+        "plannedDate": "2026-02-30",
+        "dueAt": "2026-10-03T10:00:00Z",
+        "priority": "high",
+        "source": {
+          "kind": "manual",
+          "id": null
+        }
+      }
+    },
+    {
+      "id": "personal-scope-with-org-rejected",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/Scope",
+      "expectedValid": false,
+      "value": {
+        "kind": "personal",
+        "organizationId": "org_example"
+      }
+    },
+    {
+      "id": "source-task-id-required",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/SourceRef",
+      "expectedValid": false,
+      "value": {
+        "kind": "task",
+        "id": null
+      }
+    },
+    {
+      "id": "focus-create",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/FocusCreate",
+      "expectedValid": true,
+      "value": {
+        "taskId": "task_example",
+        "durationSeconds": 1500,
+        "deviceSessionId": null,
+        "hardwareFeedbackEnabled": false,
+        "observationMode": "off",
+        "backgroundRunAllowed": false
+      },
+      "operationId": "focusCreate"
+    },
+    {
+      "id": "focus-response",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/focusCreateResponse",
+      "expectedValid": true,
+      "value": {
+        "ok": true,
+        "data": {
+          "id": "focus_example",
+          "version": 1,
+          "createdAt": "2026-10-02T10:00:00Z",
+          "updatedAt": "2026-10-02T10:00:00Z",
+          "ownerUserId": "user_example",
+          "taskId": "task_example",
+          "durationSeconds": 1500,
+          "deviceSessionId": null,
+          "state": "running",
+          "startedAt": "2026-10-02T10:00:00Z",
+          "plannedEndAt": "2026-10-02T10:25:00Z",
+          "endedAt": null,
+          "serverNow": "2026-10-02T10:00:00Z",
+          "remainingSeconds": 1500,
+          "activeSeconds": 0,
+          "observationState": "off",
+          "robotFeedbackState": "not_requested",
+          "backgroundRunAllowed": false
+        },
+        "meta": {
+          "contractVersion": 1,
+          "requestId": "req_example",
+          "serverTime": "2026-10-02T10:00:00Z",
+          "eventCursor": "cursor_user_example"
+        }
+      },
+      "operationId": "focusCreate"
+    },
+    {
+      "id": "focus-no-implicit-camera",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/FocusCreate",
+      "expectedValid": false,
+      "value": {
+        "taskId": "task_example",
+        "durationSeconds": 1500,
+        "deviceSessionId": null,
+        "hardwareFeedbackEnabled": false,
+        "observationMode": "on",
+        "backgroundRunAllowed": false
+      }
+    },
+    {
+      "id": "focus-control",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/FocusControl",
+      "expectedValid": true,
+      "value": {
+        "expectedVersion": 1
+      },
+      "operationId": "focusPause"
+    },
+    {
+      "id": "ledger-expense-minor-units",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/TransactionCreate",
+      "expectedValid": true,
+      "value": {
+        "type": "expense",
+        "accountId": "account_example",
+        "amountMinor": 1850,
+        "currency": "CNY",
+        "occurredAt": "2026-10-02T10:00:00Z",
+        "category": "餐饮",
+        "note": "午饭"
+      },
+      "operationId": "transactionsCreate"
+    },
+    {
+      "id": "ledger-no-float-yuan",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/TransactionCreate",
+      "expectedValid": false,
+      "value": {
+        "type": "expense",
+        "accountId": "account_example",
+        "amountMinor": 18.5,
+        "currency": "CNY",
+        "occurredAt": "2026-10-02T10:00:00Z",
+        "category": "餐饮",
+        "note": "午饭"
+      }
+    },
+    {
+      "id": "ledger-no-zero-amount",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/TransactionCreate",
+      "expectedValid": false,
+      "value": {
+        "type": "expense",
+        "accountId": "account_example",
+        "amountMinor": 0,
+        "currency": "CNY",
+        "occurredAt": "2026-10-02T10:00:00Z",
+        "category": "餐饮",
+        "note": "午饭"
+      }
+    },
+    {
+      "id": "journal-create",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/JournalCreate",
+      "expectedValid": true,
+      "value": {
+        "journalDate": "2026-10-02",
+        "content": "今天完成了实验初稿。",
+        "format": "markdown"
+      },
+      "operationId": "journalsCreate"
+    },
+    {
+      "id": "journal-empty-content",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/JournalCreate",
+      "expectedValid": false,
+      "value": {
+        "journalDate": "2026-10-02",
+        "content": "",
+        "format": "markdown"
+      }
+    },
+    {
+      "id": "all-day-event",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/CalendarCreate",
+      "expectedValid": true,
+      "value": {
+        "title": "社团活动日",
+        "scope": {
+          "kind": "personal",
+          "organizationId": null
+        },
+        "timing": {
+          "kind": "all_day",
+          "startDate": "2026-10-03",
+          "endDateExclusive": "2026-10-04",
+          "timezone": "Asia/Shanghai"
+        }
+      },
+      "operationId": "calendarEventsCreate"
+    },
+    {
+      "id": "reminder-create",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/ReminderCreate",
+      "expectedValid": true,
+      "value": {
+        "source": {
+          "kind": "task",
+          "id": "task_example"
+        },
+        "triggerAt": "2026-10-03T09:50:00Z",
+        "timezone": "Asia/Shanghai",
+        "channels": [
+          "web",
+          "robot"
+        ],
+        "deviceSessionId": "ds_example",
+        "quietPolicy": "web_only",
+        "offlinePolicy": "wait_until_expiry",
+        "validForSeconds": 600
+      },
+      "operationId": "remindersCreate"
+    },
+    {
+      "id": "upload-reservation",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/UploadCreate",
+      "expectedValid": true,
+      "value": {
+        "purpose": "resource",
+        "filename": "实验报告.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 2048,
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "scope": {
+          "kind": "personal",
+          "organizationId": null
+        }
+      },
+      "operationId": "uploadsReserve"
+    },
+    {
+      "id": "happy-public-command",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/CommandInput",
+      "expectedValid": true,
+      "value": {
+        "deviceSessionId": "ds_example",
+        "type": "behavior.play",
+        "payload": {
+          "preset": "happy",
+          "repeat": 1
+        }
+      },
+      "operationId": "deviceCommandsSubmit"
+    },
+    {
+      "id": "camera-public-command",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/CommandInput",
+      "expectedValid": true,
+      "value": {
+        "deviceSessionId": "ds_example",
+        "type": "camera.capture",
+        "payload": {}
+      },
+      "operationId": "deviceCommandsSubmit"
+    },
+    {
+      "id": "repeat-not-whitelisted",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/CommandInput",
+      "expectedValid": false,
+      "value": {
+        "deviceSessionId": "ds_example",
+        "type": "behavior.play",
+        "payload": {
+          "preset": "happy",
+          "repeat": 10
+        }
+      }
+    },
+    {
+      "id": "capture-feedback-not-installed",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/CommandInput",
+      "expectedValid": false,
+      "value": {
+        "deviceSessionId": "ds_example",
+        "type": "camera.capture_with_feedback",
+        "payload": {}
+      }
+    },
+    {
+      "id": "camera-arbitrary-path",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/CommandInput",
+      "expectedValid": false,
+      "value": {
+        "deviceSessionId": "ds_example",
+        "type": "camera.capture",
+        "payload": {
+          "path": "C:/private/file.jpg"
+        }
+      }
+    },
+    {
+      "id": "audio-private-asset",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/CommandDispatch",
+      "expectedValid": true,
+      "value": {
+        "commandId": "cmd_audio",
+        "deviceSessionId": "ds_example",
+        "workerGeneration": "wg_example",
+        "connectionEpoch": "ce_example",
+        "grantId": "grant_example",
+        "grantRevision": 1,
+        "authority": {
+          "kind": "interactive",
+          "id": "auth_session_example",
+          "version": 1,
+          "expiresAt": "2026-10-02T10:01:00Z"
+        },
+        "expiresAt": "2026-10-02T10:01:00Z",
+        "type": "audio.play",
+        "payload": {
+          "assetId": "asset_example"
+        }
+      }
+    },
+    {
+      "id": "worker-command-submit",
+      "schemaRef": "https://orulink.local/contracts/robot/v1/messages.schema.json",
+      "expectedValid": true,
+      "value": {
+        "contractVersion": 1,
+        "messageId": "msg_example",
+        "sequence": 1,
+        "workerGeneration": "wg_example",
+        "connectionEpoch": "ce_example",
+        "sentAt": "2026-10-02T10:00:00Z",
+        "kind": "command.submit",
+        "data": {
+          "command": {
+            "commandId": "cmd_example",
+            "deviceSessionId": "ds_example",
+            "workerGeneration": "wg_example",
+            "connectionEpoch": "ce_example",
+            "grantId": "grant_example",
+            "grantRevision": 1,
+            "authority": {
+              "kind": "interactive",
+              "id": "auth_session_example",
+              "version": 1,
+              "expiresAt": "2026-10-02T10:01:00Z"
+            },
+            "expiresAt": "2026-10-02T10:01:00Z",
+            "type": "behavior.play",
+            "payload": {
+              "preset": "happy",
+              "repeat": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "worker-managed-hello",
+      "schemaRef": "https://orulink.local/contracts/robot/v1/messages.schema.json",
+      "expectedValid": true,
+      "value": {
+        "contractVersion": 1,
+        "messageId": "msg_example",
+        "sequence": 1,
+        "workerGeneration": "wg_example",
+        "connectionEpoch": null,
+        "sentAt": "2026-10-02T10:00:00Z",
+        "kind": "worker.hello",
+        "data": {
+          "appId": "local.orulink.robot",
+          "sdkVersion": "0.1.10",
+          "sdkFingerprint": "79cf60855ef02ca49619ea502a83ec2294a5071ea4e586dbc2a53e2812d06045"
+        }
+      }
+    },
+    {
+      "id": "worker-old-sdk-rejected",
+      "schemaRef": "https://orulink.local/contracts/robot/v1/messages.schema.json",
+      "expectedValid": false,
+      "value": {
+        "contractVersion": 1,
+        "messageId": "msg_example",
+        "sequence": 1,
+        "workerGeneration": "wg_example",
+        "connectionEpoch": null,
+        "sentAt": "2026-10-02T10:00:00Z",
+        "kind": "worker.hello",
+        "data": {
+          "appId": "local.orulink.robot",
+          "sdkVersion": "0.1.0a4",
+          "sdkFingerprint": "79cf60855ef02ca49619ea502a83ec2294a5071ea4e586dbc2a53e2812d06045"
+        }
+      }
+    },
+    {
+      "id": "worker-unknown-kind",
+      "schemaRef": "https://orulink.local/contracts/robot/v1/messages.schema.json",
+      "expectedValid": false,
+      "value": {
+        "contractVersion": 1,
+        "messageId": "msg_example",
+        "sequence": 1,
+        "workerGeneration": "wg_example",
+        "connectionEpoch": "ce_example",
+        "sentAt": "2026-10-02T10:00:00Z",
+        "kind": "python.execute",
+        "data": {
+          "code": "arbitrary"
+        }
+      }
+    },
+    {
+      "id": "worker-task-query",
+      "schemaRef": "https://orulink.local/contracts/robot/v1/messages.schema.json",
+      "expectedValid": true,
+      "value": {
+        "contractVersion": 1,
+        "messageId": "msg_example",
+        "sequence": 1,
+        "workerGeneration": "wg_example",
+        "connectionEpoch": "ce_example",
+        "sentAt": "2026-10-02T10:00:00Z",
+        "kind": "business.request",
+        "data": {
+          "requestId": "rpc_example",
+          "businessSessionId": "bs_example",
+          "tool": "tasks.list",
+          "arguments": {
+            "view": "today",
+            "limit": 10
+          }
+        }
+      }
+    },
+    {
+      "id": "worker-self-claimed-user-rejected",
+      "schemaRef": "https://orulink.local/contracts/robot/v1/messages.schema.json",
+      "expectedValid": false,
+      "value": {
+        "contractVersion": 1,
+        "messageId": "msg_example",
+        "sequence": 1,
+        "workerGeneration": "wg_example",
+        "connectionEpoch": "ce_example",
+        "sentAt": "2026-10-02T10:00:00Z",
+        "kind": "business.request",
+        "data": {
+          "requestId": "rpc_example",
+          "businessSessionId": "bs_example",
+          "tool": "tasks.list",
+          "arguments": {
+            "view": "today",
+            "limit": 10
+          },
+          "userId": "other_user"
+        }
+      }
+    },
+    {
+      "id": "worker-arbitrary-tool-rejected",
+      "schemaRef": "https://orulink.local/contracts/robot/v1/messages.schema.json",
+      "expectedValid": false,
+      "value": {
+        "contractVersion": 1,
+        "messageId": "msg_example",
+        "sequence": 1,
+        "workerGeneration": "wg_example",
+        "connectionEpoch": "ce_example",
+        "sentAt": "2026-10-02T10:00:00Z",
+        "kind": "business.request",
+        "data": {
+          "requestId": "rpc_example",
+          "businessSessionId": "bs_example",
+          "tool": "sql.query",
+          "arguments": {
+            "sql": "arbitrary"
+          }
+        }
+      }
+    },
+    {
+      "id": "worker-task-query-result",
+      "schemaRef": "https://orulink.local/contracts/robot/v1/messages.schema.json",
+      "expectedValid": true,
+      "value": {
+        "contractVersion": 1,
+        "messageId": "msg_example",
+        "sequence": 1,
+        "workerGeneration": "wg_example",
+        "connectionEpoch": "ce_example",
+        "sentAt": "2026-10-02T10:00:00Z",
+        "kind": "business.response",
+        "data": {
+          "requestId": "rpc_example",
+          "tool": "tasks.list",
+          "ok": true,
+          "result": {
+            "items": [
+              {
+                "id": "task_example",
+                "version": 1,
+                "createdAt": "2026-10-02T10:00:00Z",
+                "updatedAt": "2026-10-02T10:00:00Z",
+                "ownerUserId": "user_example",
+                "title": "提交实验报告",
+                "description": "",
+                "scope": {
+                  "kind": "personal",
+                  "organizationId": null
+                },
+                "projectId": null,
+                "courseId": null,
+                "assigneeId": "user_example",
+                "plannedDate": "2026-10-03",
+                "dueAt": "2026-10-03T10:00:00Z",
+                "priority": "high",
+                "requiresReview": false,
+                "source": {
+                  "kind": "manual",
+                  "id": null
+                },
+                "status": "open",
+                "completedAt": null
+              }
+            ],
+            "nextCursor": null,
+            "hasMore": false
+          },
+          "validUntil": "2026-10-02T10:01:00Z"
+        }
+      }
+    },
+    {
+      "id": "worker-capture-result",
+      "schemaRef": "https://orulink.local/contracts/robot/v1/messages.schema.json",
+      "expectedValid": true,
+      "value": {
+        "contractVersion": 1,
+        "messageId": "msg_example",
+        "sequence": 1,
+        "workerGeneration": "wg_example",
+        "connectionEpoch": "ce_example",
+        "sentAt": "2026-10-02T10:00:00Z",
+        "kind": "command.result",
+        "data": {
+          "commandId": "cmd_capture",
+          "execution": {
+            "state": "succeeded",
+            "sdkJobId": null,
+            "sdkState": null,
+            "completedAt": "2026-10-02T10:00:00Z"
+          },
+          "artifact": {
+            "artifactId": "artifact_example",
+            "commandId": "cmd_capture",
+            "mimeType": "image/jpeg",
+            "sizeBytes": 2048,
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "expiresAt": "2026-10-02T10:01:00Z"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "worker-ingest-accepted-kinds",
+      "schemaRef": "https://orulink.local/contracts/robot/v1/messages.schema.json#/$defs/ingest_batch",
+      "expectedValid": true,
+      "value": {
+        "contractVersion": 1,
+        "connectorGeneration": "cg_example",
+        "events": [
+          {
+            "contractVersion": 1,
+            "messageId": "msg_example",
+            "sequence": 1,
+            "workerGeneration": "wg_example",
+            "connectionEpoch": "ce_example",
+            "sentAt": "2026-10-02T10:00:00Z",
+            "kind": "command.result",
+            "data": {
+              "commandId": "cmd_capture",
+              "execution": {
+                "state": "succeeded",
+                "sdkJobId": null,
+                "sdkState": null,
+                "completedAt": "2026-10-02T10:00:00Z"
+              },
+              "artifact": {
+                "artifactId": "artifact_example",
+                "commandId": "cmd_capture",
+                "mimeType": "image/jpeg",
+                "sizeBytes": 2048,
+                "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+                "expiresAt": "2026-10-02T10:01:00Z"
+              },
+              "error": null
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "worker-ingest-cannot-inject-submit",
+      "schemaRef": "https://orulink.local/contracts/robot/v1/messages.schema.json#/$defs/ingest_batch",
+      "expectedValid": false,
+      "value": {
+        "contractVersion": 1,
+        "connectorGeneration": "cg_example",
+        "events": [
+          {
+            "contractVersion": 1,
+            "messageId": "msg_example",
+            "sequence": 1,
+            "workerGeneration": "wg_example",
+            "connectionEpoch": "ce_example",
+            "sentAt": "2026-10-02T10:00:00Z",
+            "kind": "command.submit",
+            "data": {
+              "command": {
+                "commandId": "cmd_example",
+                "deviceSessionId": "ds_example",
+                "workerGeneration": "wg_example",
+                "connectionEpoch": "ce_example",
+                "grantId": "grant_example",
+                "grantRevision": 1,
+                "authority": {
+                  "kind": "interactive",
+                  "id": "auth_session_example",
+                  "version": 1,
+                  "expiresAt": "2026-10-02T10:01:00Z"
+                },
+                "expiresAt": "2026-10-02T10:01:00Z",
+                "type": "behavior.play",
+                "payload": {
+                  "preset": "happy",
+                  "repeat": 1
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "worker-input-touch",
+      "schemaRef": "https://orulink.local/contracts/robot/v1/messages.schema.json",
+      "expectedValid": true,
+      "value": {
+        "contractVersion": 1,
+        "messageId": "msg_example",
+        "sequence": 1,
+        "workerGeneration": "wg_example",
+        "connectionEpoch": "ce_example",
+        "sentAt": "2026-10-02T10:00:00Z",
+        "kind": "input.event",
+        "data": {
+          "event": {
+            "source": "back_touch",
+            "action": "press",
+            "touchId": 1,
+            "deviceTimestampMs": 12345
+          },
+          "interactionContextId": "context_example",
+          "interactionContextVersion": 1,
+          "droppedEvents": 0
+        }
+      }
+    },
+    {
+      "id": "worker-no-invented-button",
+      "schemaRef": "https://orulink.local/contracts/robot/v1/messages.schema.json",
+      "expectedValid": false,
+      "value": {
+        "contractVersion": 1,
+        "messageId": "msg_example",
+        "sequence": 1,
+        "workerGeneration": "wg_example",
+        "connectionEpoch": "ce_example",
+        "sentAt": "2026-10-02T10:00:00Z",
+        "kind": "input.event",
+        "data": {
+          "event": {
+            "source": "button",
+            "action": "up",
+            "deviceTimestampMs": 12345
+          },
+          "interactionContextId": null,
+          "interactionContextVersion": null,
+          "droppedEvents": 0
+        }
+      }
+    },
+    {
+      "id": "public-invalidation-event",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/PublicEvent",
+      "expectedValid": true,
+      "value": {
+        "contractVersion": 1,
+        "eventId": "event_example",
+        "cursor": "cursor_user_example",
+        "type": "task.updated",
+        "occurredAt": "2026-10-02T10:00:00Z",
+        "resource": {
+          "type": "task",
+          "id": "task_example",
+          "version": 2
+        },
+        "change": "updated"
+      }
+    },
+    {
+      "id": "old-free-payload-event-rejected",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/PublicEvent",
+      "expectedValid": false,
+      "value": {
+        "contractVersion": 1,
+        "eventId": "event_example",
+        "cursor": "cursor_user_example",
+        "type": "task.updated",
+        "occurredAt": "2026-10-02T10:00:00Z",
+        "resource": {
+          "type": "task",
+          "id": "task_example",
+          "version": 2
+        },
+        "change": "updated",
+        "data": {
+          "privateDiary": "not allowed"
+        }
+      }
+    },
+    {
+      "id": "ledger-confirmation-draft",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/ActionDraft",
+      "expectedValid": true,
+      "value": {
+        "id": "draft_example",
+        "version": 1,
+        "createdAt": "2026-10-02T10:00:00Z",
+        "updatedAt": "2026-10-02T10:00:00Z",
+        "ownerUserId": "user_example",
+        "conversationId": "conversation_example",
+        "action": {
+          "type": "ledger.transaction.create",
+          "input": {
+            "type": "expense",
+            "accountId": "account_example",
+            "amountMinor": 1850,
+            "currency": "CNY",
+            "occurredAt": "2026-10-02T10:00:00Z",
+            "category": "餐饮",
+            "note": "午饭"
+          }
+        },
+        "contentHash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "expiresAt": "2026-10-02T10:01:00Z",
+        "state": "pending",
+        "summary": "记一笔午饭支出18.50元"
+      }
+    },
+    {
+      "id": "action-confirm-content-hash",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/ActionConfirm",
+      "expectedValid": true,
+      "value": {
+        "expectedVersion": 1,
+        "contentHash": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "operationId": "confirmationsConfirm"
+    },
+    {
+      "id": "confirmation-content-required",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/ActionConfirm",
+      "expectedValid": false,
+      "value": {
+        "expectedVersion": 1
+      }
+    },
+    {
+      "id": "failure-v1",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/Failure",
+      "expectedValid": true,
+      "value": {
+        "ok": false,
+        "error": {
+          "code": "VERSION_CONFLICT",
+          "message": "内容已更新，请刷新后重试"
+        },
+        "meta": {
+          "contractVersion": 1,
+          "requestId": "req_example",
+          "serverTime": "2026-10-02T10:00:00Z",
+          "eventCursor": "cursor_user_example"
+        }
+      }
+    },
+    {
+      "id": "legacy-login-compatible",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/authLoginResponse",
+      "expectedValid": true,
+      "value": {
+        "ok": true,
+        "data": {
+          "user": {
+            "id": "user_example",
+            "name": "示例同学",
+            "studentNo": "20260001",
+            "email": "student@example.invalid",
+            "phone": null,
+            "avatarUrl": null,
+            "status": "active",
+            "emailVerified": false,
+            "createdAt": "2026-10-02T10:00:00Z"
+          },
+          "accessToken": "example.not-a-real-token",
+          "accessTokenExpiresAt": 1790936100000
+        }
+      },
+      "operationId": "authLogin"
+    },
+    {
+      "id": "strict-v1-meta-required",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/tasksListResponse",
+      "expectedValid": false,
+      "value": {
+        "ok": true,
+        "data": {
+          "items": [],
+          "nextCursor": null,
+          "hasMore": false
+        }
+      }
+    },
+    {
+      "id": "journal-metadata-create",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/JournalCreate",
+      "expectedValid": true,
+      "value": {
+        "journalDate": "2026-10-02",
+        "title": "图书馆的一天",
+        "content": "# 今天\n- [x] 完成实验",
+        "format": "markdown",
+        "kind": "diary",
+        "localTime": "18:30",
+        "location": "图书馆",
+        "weather": "晴",
+        "tags": [
+          "学习",
+          "自定义标签"
+        ],
+        "mood": "good",
+        "mediaIds": [],
+        "coverMediaId": null
+      },
+      "operationId": "journalsCreate"
+    },
+    {
+      "id": "journal-invalid-time",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/JournalCreate",
+      "expectedValid": false,
+      "value": {
+        "journalDate": "2026-10-02",
+        "title": "图书馆的一天",
+        "content": "# 今天\n- [x] 完成实验",
+        "format": "markdown",
+        "kind": "diary",
+        "localTime": "25:00",
+        "location": "图书馆",
+        "weather": "晴",
+        "tags": [
+          "学习",
+          "自定义标签"
+        ],
+        "mood": "good",
+        "mediaIds": [],
+        "coverMediaId": null
+      }
+    },
+    {
+      "id": "journal-note-create",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/JournalCreate",
+      "expectedValid": true,
+      "value": {
+        "journalDate": "2026-10-02",
+        "title": "",
+        "content": "# 今天\n- [x] 完成实验",
+        "format": "markdown",
+        "kind": "note",
+        "localTime": "18:30",
+        "location": "图书馆",
+        "weather": "晴",
+        "tags": [
+          "学习",
+          "自定义标签"
+        ],
+        "mood": "good",
+        "mediaIds": [],
+        "coverMediaId": null
+      }
+    },
+    {
+      "id": "ledger-tag-hierarchy-budget",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/BudgetCreate",
+      "expectedValid": true,
+      "value": {
+        "name": "本月饮食",
+        "amountMinor": 50000,
+        "startDate": "2026-10-01",
+        "endDate": "2026-10-31",
+        "rule": "tag",
+        "tags": [
+          "饮食"
+        ],
+        "scope": "personal",
+        "shopId": null,
+        "parentId": null,
+        "categories": []
+      },
+      "operationId": "budgetsCreate"
+    },
+    {
+      "id": "ledger-tag-budget-needs-selector",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/BudgetCreate",
+      "expectedValid": false,
+      "value": {
+        "name": "本月饮食",
+        "amountMinor": 50000,
+        "startDate": "2026-10-01",
+        "endDate": "2026-10-31",
+        "rule": "tag",
+        "tags": [],
+        "scope": "personal",
+        "shopId": null,
+        "parentId": null,
+        "categories": []
+      }
+    },
+    {
+      "id": "ledger-shop-budget-needs-owned-id",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/BudgetCreate",
+      "expectedValid": false,
+      "value": {
+        "name": "本月饮食",
+        "amountMinor": 50000,
+        "startDate": "2026-10-01",
+        "endDate": "2026-10-31",
+        "rule": "tag",
+        "tags": [
+          "饮食"
+        ],
+        "scope": "shop",
+        "shopId": null,
+        "parentId": null,
+        "categories": []
+      }
+    },
+    {
+      "id": "ledger-shop-entry-tagged",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/TransactionCreate",
+      "expectedValid": true,
+      "value": {
+        "type": "expense",
+        "amountMinor": 1850,
+        "occurredAt": "2026-10-02T04:00:00Z",
+        "category": "材料包装",
+        "shopId": "shop_example",
+        "tags": [
+          "手作"
+        ],
+        "manualBudgetIds": []
+      },
+      "operationId": "transactionsCreate"
+    },
+    {
+      "id": "academic-atomic-course",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/CourseCreate",
+      "expectedValid": true,
+      "value": {
+        "termId": "academic_term_case",
+        "name": "课程示例",
+        "teacherNote": "任课老师",
+        "location": "A301",
+        "rules": [
+          {
+            "weekday": 1,
+            "startLocalTime": "08:00",
+            "endLocalTime": "09:40",
+            "startWeek": 1,
+            "endWeek": 16,
+            "weekParity": "all",
+            "location": ""
+          }
+        ]
+      },
+      "operationId": "coursesCreate"
+    },
+    {
+      "id": "academic-bad-weekday",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/CourseCreate",
+      "expectedValid": false,
+      "value": {
+        "termId": "academic_term_case",
+        "name": "课程示例",
+        "teacherNote": "任课老师",
+        "location": "A301",
+        "rules": [
+          {
+            "weekday": 8,
+            "startLocalTime": "08:00",
+            "endLocalTime": "09:40",
+            "startWeek": 1,
+            "endWeek": 16,
+            "weekParity": "all",
+            "location": ""
+          }
+        ]
+      },
+      "operationId": "coursesCreate"
+    },
+    {
+      "id": "academic-missing-teacher",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/CourseCreate",
+      "expectedValid": false,
+      "value": {
+        "termId": "academic_term_case",
+        "name": "课程示例",
+        "teacherNote": "",
+        "location": "A301",
+        "rules": [
+          {
+            "weekday": 1,
+            "startLocalTime": "08:00",
+            "endLocalTime": "09:40",
+            "startWeek": 1,
+            "endWeek": 16,
+            "weekParity": "all",
+            "location": ""
+          }
+        ]
+      },
+      "operationId": "coursesCreate"
+    },
+    {
+      "id": "academic-project-members",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/ProjectCreate",
+      "expectedValid": true,
+      "value": {
+        "name": "项目示例",
+        "scope": {
+          "kind": "personal",
+          "organizationId": null
+        },
+        "tags": [
+          "课程实践"
+        ],
+        "memberIds": [
+          "academic_user_case"
+        ]
+      },
+      "operationId": "projectsCreate"
+    },
+    {
+      "id": "academic-duplicate-members",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/ProjectCreate",
+      "expectedValid": false,
+      "value": {
+        "name": "项目示例",
+        "scope": {
+          "kind": "personal",
+          "organizationId": null
+        },
+        "tags": [
+          "课程实践"
+        ],
+        "memberIds": [
+          "academic_user_case",
+          "academic_user_case"
+        ]
+      },
+      "operationId": "projectsCreate"
+    },
+    {
+      "id": "academic-exam-task",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/TaskCreate",
+      "expectedValid": true,
+      "value": {
+        "title": "课程考试",
+        "kind": "exam",
+        "scope": {
+          "kind": "personal",
+          "organizationId": null
+        },
+        "courseId": "academic_course_case",
+        "dueAt": "2026-10-05T01:00:00Z",
+        "source": {
+          "kind": "course",
+          "id": "academic_course_case"
+        }
+      },
+      "operationId": "tasksCreate"
+    },
+    {
+      "id": "academic-bad-task-kind",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/TaskCreate",
+      "expectedValid": false,
+      "value": {
+        "title": "课程考试",
+        "kind": "imaginary_kind",
+        "scope": {
+          "kind": "personal",
+          "organizationId": null
+        },
+        "courseId": "academic_course_case",
+        "dueAt": "2026-10-05T01:00:00Z",
+        "source": {
+          "kind": "course",
+          "id": "academic_course_case"
+        }
+      },
+      "operationId": "tasksCreate"
+    },
+    {
+      "id": "academic-spoof-owner",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/TaskCreate",
+      "expectedValid": false,
+      "value": {
+        "title": "课程考试",
+        "kind": "exam",
+        "scope": {
+          "kind": "personal",
+          "organizationId": null
+        },
+        "courseId": "academic_course_case",
+        "dueAt": "2026-10-05T01:00:00Z",
+        "source": {
+          "kind": "course",
+          "id": "academic_course_case"
+        },
+        "ownerUserId": "other_user"
+      },
+      "operationId": "tasksCreate"
+    },
+    {
+      "id": "journal-custom-mood",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/JournalCreate",
+      "expectedValid": true,
+      "value": {
+        "journalDate": "2026-10-02",
+        "title": "图书馆的一天",
+        "content": "# 今天\n- [x] 完成实验",
+        "format": "markdown",
+        "kind": "diary",
+        "localTime": "18:30",
+        "location": "图书馆",
+        "weather": "晴",
+        "tags": [
+          "学习",
+          "自定义标签"
+        ],
+        "mood": "有点想家",
+        "mediaIds": [],
+        "coverMediaId": null
+      }
+    },
+    {
+      "id": "journal-mood-too-long",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/JournalCreate",
+      "expectedValid": false,
+      "value": {
+        "journalDate": "2026-10-02",
+        "title": "图书馆的一天",
+        "content": "# 今天\n- [x] 完成实验",
+        "format": "markdown",
+        "kind": "diary",
+        "localTime": "18:30",
+        "location": "图书馆",
+        "weather": "晴",
+        "tags": [
+          "学习",
+          "自定义标签"
+        ],
+        "mood": "心心心心心心心心心心心心心心心心心心心心心",
+        "mediaIds": [],
+        "coverMediaId": null
+      }
+    },
+    {
+      "id": "resources-local-file",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/ResourceCreate",
+      "expectedValid": true,
+      "value": {
+        "kind": "file",
+        "title": "实验报告.pdf",
+        "fileName": "实验报告.pdf",
+        "fileType": "pdf",
+        "localPath": "D:\\课程资料\\实验报告.pdf",
+        "category": "课程资料"
+      },
+      "operationId": "resourcesCreate"
+    },
+    {
+      "id": "resources-original-upload-rejected",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/ResourceCreate",
+      "expectedValid": false,
+      "value": {
+        "kind": "file",
+        "title": "实验报告.pdf",
+        "fileName": "实验报告.pdf",
+        "fileType": "pdf",
+        "localPath": "D:\\课程资料\\实验报告.pdf",
+        "category": "课程资料",
+        "uploadId": "original"
+      }
+    },
+    {
+      "id": "resources-unsafe-link",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/ResourceCreate",
+      "expectedValid": false,
+      "value": {
+        "kind": "link",
+        "title": "链接",
+        "category": "学习",
+        "siteName": "网站",
+        "sourceUrl": "javascript:alert(1)"
+      }
+    },
+    {
+      "id": "resources-link",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/ResourceCreate",
+      "expectedValid": true,
+      "value": {
+        "kind": "link",
+        "title": "课程资料索引",
+        "category": "学习",
+        "siteName": "示例网站",
+        "sourceUrl": "https://example.org/course"
+      },
+      "operationId": "resourcesCreate"
+    },
+    {
+      "id": "resources-volunteer",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/AchievementCreate",
+      "expectedValid": true,
+      "value": {
+        "title": "校园志愿服务",
+        "category": "志愿服务",
+        "achievedOn": "2026-10-01",
+        "volunteerMinutes": 90
+      },
+      "operationId": "achievementsCreate"
+    },
+    {
+      "id": "resources-nonvolunteer-time",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/AchievementCreate",
+      "expectedValid": false,
+      "value": {
+        "title": "校园志愿服务",
+        "category": "竞赛获奖",
+        "achievedOn": "2026-10-01",
+        "volunteerMinutes": 90
+      }
+    },
+    {
+      "id": "resources-folder",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/ResourceFolderCreate",
+      "expectedValid": true,
+      "value": {
+        "name": "竞赛材料",
+        "parentId": null
+      },
+      "operationId": "resourceFoldersCreate"
+    },
+    {
+      "id": "resources-folder-slash",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/ResourceFolderCreate",
+      "expectedValid": false,
+      "value": {
+        "name": "学习/数学"
+      }
+    },
+    {
+      "id": "resources-image-svg",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/ResourceImageUploadCreate",
+      "expectedValid": false,
+      "value": {
+        "filename": "bad.svg",
+        "mimeType": "image/svg+xml",
+        "sizeBytes": 12,
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "id": "ledger-fx-entry",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/TransactionCreate",
+      "expectedValid": true,
+      "value": {
+        "type": "expense",
+        "amountMinor": 1999,
+        "currency": "USD",
+        "exchangeRate": "7.20",
+        "occurredAt": "2026-10-02T04:00:00Z",
+        "category": "学习"
+      },
+      "operationId": "transactionsCreate"
+    },
+    {
+      "id": "ledger-fx-missing-rate",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/TransactionCreate",
+      "expectedValid": false,
+      "value": {
+        "type": "expense",
+        "amountMinor": 1000,
+        "currency": "USD",
+        "occurredAt": "2026-10-02T04:00:00Z",
+        "category": "学习"
+      }
+    },
+    {
+      "id": "ledger-fx-zero-rate",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/TransactionCreate",
+      "expectedValid": false,
+      "value": {
+        "type": "expense",
+        "amountMinor": 1000,
+        "currency": "USD",
+        "exchangeRate": "0.000000",
+        "occurredAt": "2026-10-02T04:00:00Z",
+        "category": "学习"
+      }
+    },
+    {
+      "id": "ledger-cny-invalid-rate",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/TransactionCreate",
+      "expectedValid": false,
+      "value": {
+        "type": "expense",
+        "amountMinor": 1000,
+        "currency": "CNY",
+        "exchangeRate": "7.20",
+        "occurredAt": "2026-10-02T04:00:00Z",
+        "category": "学习"
+      }
+    },
+    {
+      "id": "resources-custom-volunteer",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/AchievementCreate",
+      "expectedValid": true,
+      "value": {
+        "title": "校园志愿服务",
+        "category": "公益助教",
+        "achievedOn": "2026-10-01",
+        "volunteerMinutes": 90,
+        "achievementKind": "volunteer",
+        "startedOn": "2026-09-01"
+      }
+    },
+    {
+      "id": "resources-custom-volunteer-needs-template",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/AchievementCreate",
+      "expectedValid": false,
+      "value": {
+        "title": "校园志愿服务",
+        "category": "公益助教",
+        "achievedOn": "2026-10-01",
+        "volunteerMinutes": 90
+      }
+    },
+    {
+      "id": "resources-certificate-fields",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/AchievementCreate",
+      "expectedValid": true,
+      "value": {
+        "title": "专业能力证明",
+        "category": "专业认证",
+        "achievementKind": "certificate",
+        "achievedOn": "2026-10-01",
+        "referenceCode": "CERT-TEST",
+        "validUntil": "2028-10-01"
+      }
+    },
+    {
+      "id": "resources-academic-fields",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/AchievementCreate",
+      "expectedValid": true,
+      "value": {
+        "title": "研究论文",
+        "category": "公开发表",
+        "achievementKind": "academic",
+        "achievedOn": "2026-10-01",
+        "referenceCode": "10.0000/test"
+      }
+    },
+    {
+      "id": "resources-general-no-expiry",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/AchievementCreate",
+      "expectedValid": false,
+      "value": {
+        "title": "记录",
+        "category": "其他自定义",
+        "achievedOn": "2026-10-01",
+        "validUntil": "2028-01-01"
+      }
+    },
+    {
+      "id": "resources-link-local-icon",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/ResourceCreate",
+      "expectedValid": true,
+      "value": {
+        "kind": "link",
+        "title": "开发文档",
+        "category": "开发",
+        "siteName": "示例站",
+        "sourceUrl": "https://example.org/docs",
+        "linkIcon": "code"
+      }
+    },
+    {
+      "id": "resources-unknown-link-icon",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/ResourceCreate",
+      "expectedValid": false,
+      "value": {
+        "kind": "link",
+        "title": "网站",
+        "category": "收藏",
+        "siteName": "网站",
+        "sourceUrl": "https://example.org",
+        "linkIcon": "remote-favicon"
+      }
+    },
+    {
+      "id": "tasks-plans-timed-task",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/TaskCreate",
+      "expectedValid": true,
+      "value": {
+        "title": "整理第三章练习",
+        "startsAt": "2026-10-03T01:00:00Z",
+        "dueAt": "2026-10-04T10:00:00Z",
+        "priorityMode": "auto",
+        "category": "课程学习",
+        "references": [
+          {
+            "title": "习题资料",
+            "note": "D:\\学习\\习题.pdf",
+            "url": "https://example.test/study"
+          }
+        ]
+      },
+      "operationId": "tasksCreate"
+    },
+    {
+      "id": "tasks-plans-unknown-mode",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/TaskCreate",
+      "expectedValid": false,
+      "value": {
+        "title": "整理第三章练习",
+        "startsAt": "2026-10-03T01:00:00Z",
+        "dueAt": "2026-10-04T10:00:00Z",
+        "priorityMode": "adaptive_ai",
+        "category": "课程学习",
+        "references": [
+          {
+            "title": "习题资料",
+            "note": "D:\\学习\\习题.pdf",
+            "url": "https://example.test/study"
+          }
+        ]
+      },
+      "operationId": "tasksCreate"
+    },
+    {
+      "id": "tasks-plans-script-link",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/TaskReference",
+      "expectedValid": false,
+      "value": {
+        "title": "不可执行",
+        "url": "javascript:alert(1)"
+      },
+      "operationId": "tasksCreate"
+    },
+    {
+      "id": "tasks-plans-file-bytes",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/TaskReference",
+      "expectedValid": false,
+      "value": {
+        "title": "不上传文件",
+        "bytes": "base64"
+      },
+      "operationId": "tasksCreate"
+    },
+    {
+      "id": "tasks-plans-reminder-first",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/TaskReminderInput",
+      "expectedValid": true,
+      "value": {
+        "expectedVersion": 0,
+        "triggerAt": "2026-10-04T01:00:00Z"
+      },
+      "operationId": "taskReminderSet"
+    },
+    {
+      "id": "tasks-plans-reminder-cancel",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/TaskReminderInput",
+      "expectedValid": true,
+      "value": {
+        "expectedVersion": 1,
+        "triggerAt": null
+      },
+      "operationId": "taskReminderSet"
+    },
+    {
+      "id": "tasks-plans-reminder-spoof",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/TaskReminderInput",
+      "expectedValid": false,
+      "value": {
+        "expectedVersion": 0,
+        "triggerAt": null,
+        "ownerUserId": "other"
+      },
+      "operationId": "taskReminderSet"
+    },
+    {
+      "id": "tasks-plans-legacy-task",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/TaskCreate",
+      "expectedValid": true,
+      "value": {
+        "title": "兼容旧客户端"
+      },
+      "operationId": "tasksCreate"
+    },
+    {
+      "id": "organization-club",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/OrganizationCreate",
+      "expectedValid": true,
+      "value": {
+        "name": "合成摄影社",
+        "type": "club",
+        "category": "文化艺术",
+        "color": "#347cf0"
+      },
+      "operationId": "organizationsCreate"
+    },
+    {
+      "id": "organization-bad-type",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/OrganizationCreate",
+      "expectedValid": false,
+      "value": {
+        "name": "合成社团",
+        "type": "pretend"
+      },
+      "operationId": "organizationsCreate"
+    },
+    {
+      "id": "organization-spoof-owner",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/OrganizationCreate",
+      "expectedValid": false,
+      "value": {
+        "name": "合成社团",
+        "ownerUserId": "victim"
+      },
+      "operationId": "organizationsCreate"
+    },
+    {
+      "id": "organization-title-only",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/MembershipPatch",
+      "expectedValid": true,
+      "value": {
+        "expectedVersion": 1,
+        "jobTitle": "副社长"
+      },
+      "operationId": "membersUpdate"
+    },
+    {
+      "id": "organization-no-self-owner",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/MembershipPatch",
+      "expectedValid": false,
+      "value": {
+        "expectedVersion": 1,
+        "role": "owner"
+      },
+      "operationId": "membersUpdate"
+    },
+    {
+      "id": "organization-empty-patch",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/MembershipPatch",
+      "expectedValid": false,
+      "value": {
+        "expectedVersion": 1
+      },
+      "operationId": "membersUpdate"
+    },
+    {
+      "id": "organization-exact-invite",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/OrganizationInviteByIdentifier",
+      "expectedValid": true,
+      "value": {
+        "identifier": "20990001",
+        "role": "member",
+        "jobTitle": "宣传部长"
+      },
+      "operationId": "organizationInviteByIdentifier"
+    },
+    {
+      "id": "organization-published-activity",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/ActivityCreate",
+      "expectedValid": true,
+      "value": {
+        "title": "合成活动",
+        "time": {
+          "startsAt": "2030-10-03T01:00:00Z",
+          "endsAt": "2030-10-03T03:00:00Z",
+          "timezone": "Asia/Shanghai"
+        },
+        "capacity": 30,
+        "status": "published"
+      },
+      "operationId": "activitiesCreate"
+    },
+    {
+      "id": "organization-bad-capacity",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/ActivityCreate",
+      "expectedValid": false,
+      "value": {
+        "title": "合成活动",
+        "time": {
+          "startsAt": "2030-10-03T01:00:00Z",
+          "endsAt": "2030-10-03T03:00:00Z",
+          "timezone": "Asia/Shanghai"
+        },
+        "capacity": 0
+      },
+      "operationId": "activitiesCreate"
+    },
+    {
+      "id": "organization-pinned-announcement",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/AnnouncementCreate",
+      "expectedValid": true,
+      "value": {
+        "title": "通知",
+        "body": "安全纯文本",
+        "pinned": true
+      },
+      "operationId": "announcementsCreate"
+    },
+    {
+      "id": "organization-bound-task",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/TaskCreate",
+      "expectedValid": true,
+      "value": {
+        "title": "筹备物资",
+        "scope": {
+          "kind": "organization",
+          "organizationId": "organization_case"
+        },
+        "activityId": "activity_case",
+        "assigneeId": null,
+        "source": {
+          "kind": "activity",
+          "id": "activity_case"
+        }
+      },
+      "operationId": "tasksCreate"
+    },
+    {
+      "id": "organization-web-reminder",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/OrganizationWebReminderCreate",
+      "expectedValid": true,
+      "value": {
+        "source": {
+          "kind": "task",
+          "id": "org_task_case"
+        },
+        "triggerAt": "2030-10-03T06:00:00Z",
+        "timezone": "Asia/Shanghai",
+        "channels": [
+          "web"
+        ],
+        "quietPolicy": "web_only",
+        "offlinePolicy": "web_only",
+        "validForSeconds": 86400
+      },
+      "operationId": "remindersCreate"
+    },
+    {
+      "id": "organization-robot-not-implemented",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/OrganizationWebReminderCreate",
+      "expectedValid": false,
+      "value": {
+        "source": {
+          "kind": "task",
+          "id": "org_task_case"
+        },
+        "triggerAt": "2030-10-03T06:00:00Z",
+        "timezone": "Asia/Shanghai",
+        "channels": [
+          "robot"
+        ],
+        "quietPolicy": "web_only",
+        "offlinePolicy": "web_only",
+        "validForSeconds": 86400
+      },
+      "operationId": "remindersCreate"
+    },
+    {
+      "id": "organization-unsupported-reminder-source",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/OrganizationWebReminderCreate",
+      "expectedValid": false,
+      "value": {
+        "source": {
+          "kind": "manual",
+          "id": null
+        },
+        "triggerAt": "2030-10-03T06:00:00Z",
+        "timezone": "Asia/Shanghai",
+        "channels": [
+          "web"
+        ],
+        "quietPolicy": "web_only",
+        "offlinePolicy": "web_only",
+        "validForSeconds": 86400
+      },
+      "operationId": "remindersCreate"
+    },
+    {
+      "id": "organization-brand-fields",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/OrganizationCreate",
+      "expectedValid": true,
+      "value": {
+        "name": "摄影社",
+        "logoKind": "symbol",
+        "logoSymbol": "camera",
+        "logoText": "光影",
+        "tagline": "发现光",
+        "color": "#885fc8",
+        "joinMode": "approval",
+        "galleryMediaIds": [
+          "image_a"
+        ]
+      },
+      "operationId": "organizationsCreate"
+    },
+    {
+      "id": "organization-bad-logo-symbol",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/OrganizationCreate",
+      "expectedValid": false,
+      "value": {
+        "name": "摄影社",
+        "logoSymbol": "script"
+      },
+      "operationId": "organizationsCreate"
+    },
+    {
+      "id": "organization-duplicate-gallery",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/OrganizationCreate",
+      "expectedValid": false,
+      "value": {
+        "name": "摄影社",
+        "galleryMediaIds": [
+          "image_a",
+          "image_a"
+        ]
+      },
+      "operationId": "organizationsCreate"
+    },
+    {
+      "id": "organization-image-upload",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/OrganizationImageUploadCreate",
+      "expectedValid": true,
+      "value": {
+        "purpose": "logo",
+        "filename": "logo.png",
+        "mimeType": "image/png",
+        "sizeBytes": 1000,
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "operationId": "organizationImageUploadsCreate"
+    },
+    {
+      "id": "organization-no-svg",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/OrganizationImageUploadCreate",
+      "expectedValid": false,
+      "value": {
+        "purpose": "logo",
+        "filename": "logo.svg",
+        "mimeType": "image/svg+xml",
+        "sizeBytes": 1000,
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "operationId": "organizationImageUploadsCreate"
+    },
+    {
+      "id": "organization-application-create",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/OrganizationApplicationCreate",
+      "expectedValid": true,
+      "value": {
+        "code": "synthetic_code_abcdefghijklmnopqrstuv",
+        "message": "愿意参与摄影和分享"
+      },
+      "operationId": "organizationApplicationsCreate"
+    },
+    {
+      "id": "organization-no-application-role-spoof",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/OrganizationApplicationCreate",
+      "expectedValid": false,
+      "value": {
+        "code": "synthetic_code_abcdefghijklmnopqrstuv",
+        "message": "x",
+        "role": "owner"
+      },
+      "operationId": "organizationApplicationsCreate"
+    },
+    {
+      "id": "organization-application-review",
+      "schemaRef": "https://orulink.local/contracts/api/v1/openapi.json#/components/schemas/OrganizationApplicationReview",
+      "expectedValid": true,
+      "value": {
+        "expectedVersion": 1,
+        "decision": "accept",
+        "note": "欢迎"
+      },
+      "operationId": "organizationApplicationsReview"
+    }
+  ]
+}

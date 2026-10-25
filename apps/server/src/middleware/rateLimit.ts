@@ -7,7 +7,7 @@ import { ApiError } from '../lib/http.js';
  * 固定窗口内存限流。
  *
  * 说明：这是**单进程**实现，适用于开发与单实例部署。
- * 生产环境多副本时需换成 Redis 等共享存储（见 docs/TECH_STACK.md 的演进路线）。
+ * 生产环境多副本时需换成 Redis 等共享存储（见根 README.md 的运行限制）。
  * 当前实现已按 key 分桶并惰性清理，避免无界增长。
  */
 

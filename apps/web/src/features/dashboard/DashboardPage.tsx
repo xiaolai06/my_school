@@ -1,11 +1,29 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  academicLocalParts,
+  addAcademicDays,
+  formatLedgerAmount,
+  type AcademicOrganization,
+  type CalendarOccurrence,
+  type CalendarWindow,
+  type JournalOverview,
+  type LedgerSummary,
+  type Project,
+  type ResourceWorkspace,
+  type Task,
+} from '@orulink/shared';
+import {
   IconArrowRight, IconBook, IconCalendar, IconFolder, IconGrid, IconGrowth,
-  IconMegaphone, IconMic, IconRobot, IconSettings, IconTasks, IconUsers, IconWallet,
+  IconMegaphone, IconRobot, IconTasks, IconUsers, IconWallet,
 } from '@/components/Icons';
-import { AssetImage } from '@/components/Picture';
 import { useAuth } from '@/features/auth/auth-context';
+import { useDataRefresh } from '@/lib/useDataRefresh';
+import { academicList } from '@/features/academics/api';
+import { organizationList } from '@/features/organizations/api';
+import { archiveApi } from '@/features/resources/api';
+import { journalApi } from '@/features/journal/api';
+import { apiRequest } from '@/lib/http';
 import styles from './DashboardPage.module.css';
 
 const shortcuts = [
@@ -19,75 +37,244 @@ const shortcuts = [
   { label: 'AI 助手', path: '/app/assistant', icon: IconRobot, tone: 'purple' },
 ] as const;
 
+type DashboardData = {
+  loading: boolean;
+  partialError: boolean;
+  calendar: CalendarWindow | null;
+  projects: Project[] | null;
+  ledger: LedgerSummary | null;
+  journal: JournalOverview | null;
+  resources: ResourceWorkspace | null;
+  organizations: AcademicOrganization[] | null;
+};
+
+type DashboardPart = Exclude<keyof DashboardData, 'loading' | 'partialError'>;
+const dashboardParts: DashboardPart[] = ['calendar','projects','ledger','journal','resources','organizations'];
+
+const emptyData: DashboardData = {
+  loading: true,
+  partialError: false,
+  calendar: null,
+  projects: null,
+  ledger: null,
+  journal: null,
+  resources: null,
+  organizations: null,
+};
+
+const dateTimeFormat = new Intl.DateTimeFormat('zh-CN', {
+  month: 'numeric',
+  day: 'numeric',
+  weekday: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+  timeZone: 'Asia/Shanghai',
+});
+const dateFormat = new Intl.DateTimeFormat('zh-CN', {
+  month: 'numeric',
+  day: 'numeric',
+  weekday: 'short',
+  timeZone: 'Asia/Shanghai',
+});
+
 export function DashboardPage() {
   const { user } = useAuth();
+  const [today, setToday] = useState(() => academicLocalParts(new Date(), 'Asia/Shanghai').date);
+  const [revision, setRevision] = useState(0);
+  useDataRefresh(user?.id ?? '', () => {
+    setToday(academicLocalParts(new Date(), 'Asia/Shanghai').date);
+    setRevision(value => value + 1);
+  });
+  const month = today.slice(0, 7);
+  const [data, setData] = useState<DashboardData>(emptyData);
+  const [pending, setPending] = useState<DashboardPart[]>(dashboardParts);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let alive = true;
+    setData(current => ({ ...current, loading: true, partialError: false }));
+    setPending(dashboardParts);
+    const query = new URLSearchParams({
+      from: today,
+      to: addAcademicDays(today, 14),
+      timezone: 'Asia/Shanghai',
+    });
+
+    const jobs: [DashboardPart, Promise<unknown>][] = [
+      ['calendar', apiRequest<CalendarWindow>('/api/v1/calendar/window?' + query, { signal: controller.signal })],
+      ['projects', academicList<Project>('/api/v1/projects', controller.signal)],
+      ['ledger', apiRequest<LedgerSummary>('/api/v1/ledger/summary?month=' + month, { signal: controller.signal })],
+      ['journal', journalApi.overview(month, controller.signal)],
+      ['resources', archiveApi.workspace(controller.signal)],
+      ['organizations', organizationList<AcademicOrganization>('/api/v1/organizations', controller.signal)],
+    ];
+    // Render each summary as it arrives; a slow module no longer holds all six cards.
+    void Promise.allSettled(jobs.map(async ([key, request]) => {
+      try {
+        const value = await request;
+        if (alive && !controller.signal.aborted) setData(current => ({ ...current, [key]: value }));
+      } catch {
+        if (alive && !controller.signal.aborted) setData(current => ({ ...current, [key]: null, partialError: true }));
+      } finally {
+        if (alive && !controller.signal.aborted) setPending(current => current.filter(part => part !== key));
+      }
+    })).then(() => {
+      if (alive && !controller.signal.aborted) setData(current => ({ ...current, loading: false }));
+    });
+
+    return () => {
+      alive = false;
+      controller.abort();
+    };
+  }, [month, today, user?.id, revision]);
+
+  const calendarItems = data.calendar?.items ?? [];
+  const courseItems = uniqueCourses(calendarItems).slice(0, 3);
+  const dueTasks = (data.calendar?.tasks ?? [])
+    .filter(task => task.status !== 'done' && task.status !== 'cancelled')
+    .sort((first, second) => taskSortValue(first).localeCompare(taskSortValue(second)))
+    .slice(0, 3);
+  const upcomingEvents = calendarItems
+    .filter(item => !item.cancelled && ['activity', 'personal', 'life'].includes(item.source))
+    .sort((first, second) => occurrenceSortValue(first).localeCompare(occurrenceSortValue(second)))
+    .slice(0, 3);
+  const projects = [...(data.projects ?? [])]
+    .filter(project => project.status === 'active')
+    .sort((first, second) => (first.dueAt ?? '9999').localeCompare(second.dueAt ?? '9999'))
+    .slice(0, 3);
+  const ledgerExpense = data.ledger ? formatLedgerAmount(data.ledger.expenseMinor, 'CNY') : '—';
+  const journalCount = data.journal ? data.journal.diaryCount + data.journal.noteCount : null;
+  const resourceCount = data.resources ? data.resources.fileCount + data.resources.linkCount : null;
+
   return (
     <div className={styles.dashboard}>
-      <section className={styles.hero} aria-labelledby="dashboard-title">
-        <AssetImage name="dashboardHeroCampus" className={styles.heroCampus} decorative />
-        <div className={styles.heroWash} aria-hidden="true" />
-        <div className={styles.heroCopy}>
-          <p className={styles.eyebrow}><IconRobot size={17} />你的校园智能伙伴</p>
-          <h1 id="dashboard-title">智能伙伴<span>陪伴更好的你</span></h1>
-          <p className={styles.heroWelcome}>你好，{user?.name}！</p>
-          <p className={styles.heroText}>把学习安排得更从容，<br />把校园生活过得更精彩。</p>
-          <Link className={styles.heroAction} to="/app/assistant"><IconMic size={21} />探索 AI 助手<IconArrowRight size={17} /></Link>
-        </div>
-        <div className={styles.robotStage}>
-          <p className={styles.bubble}>很高兴见到你！<span>从今天的小目标开始吧。</span></p>
-          <AssetImage name="robotDashboard" className={styles.heroRobot} />
-        </div>
-        <aside className={styles.summary} aria-labelledby="summary-title">
-          <div className={styles.summaryHeading}><IconRobot size={21} /><h2 id="summary-title">AI 今日摘要</h2><span>待开放</span></div>
-          <p>让每一天的重点，一目了然。</p>
-          <ul>
-            <li><span className={styles.blueDot} />课程与日程<span>待开放</span></li>
-            <li><span className={styles.orangeDot} />今日待办<span>待开放</span></li>
-            <li><span className={styles.purpleDot} />校园通知<span>待开放</span></li>
-          </ul>
-          <p className={styles.summaryNote}>功能开放后，这里会展示你的今日安排。</p>
-        </aside>
-      </section>
+      <div className={styles.overview}>
+        <h2 className="sr-only">我的校园概览</h2>
+        <div className={styles.cardGrid} aria-busy={data.loading}>
+          <section className={styles.card} aria-labelledby="courses-title">
+            <CardHeading id="courses-title" title="近期课程" icon={<IconCalendar size={23} />} to="/app/courses" label="查看课程" badge={data.calendar ? String(data.calendar.items.filter(item => item.source === 'course').length) : undefined} />
+            {pending.includes('calendar') ? <LoadingState /> : courseItems.length ? (
+              <div className={styles.dataList}>
+                {courseItems.map(item => <OverviewRow key={item.sourceId} title={item.title} meta={calendarLabel(item)} detail={item.location || '地点待补充'} />)}
+              </div>
+            ) : <EmptyState title={data.calendar ? '这段时间没有课程' : '课程安排暂不可读取'} description={data.calendar ? '课程加入后会自动出现在课表和日历中。' : '可以进入课程页面稍后重试。'} />}
+          </section>
 
-      <div className={styles.cardGrid}>
-        <section className={`${styles.card} ${styles.courses}`} aria-labelledby="courses-title">
-          <CardHeading id="courses-title" title="今日课程" icon={<IconCalendar size={23} />} to="/app/courses" label="查看课程" />
-          <EmptyState icon={<IconBook size={29} />} title="让学习安排清晰起来" description="课程功能正在准备中，开放后将显示你的今日课表。" />
-          <Link className={styles.cardFootLink} to="/app/calendar">查看校园日历<IconArrowRight size={16} /></Link>
-        </section>
-        <section className={`${styles.card} ${styles.tasks}`} aria-labelledby="tasks-title">
-          <CardHeading id="tasks-title" title="今日待办" icon={<IconTasks size={23} />} to="/app/tasks" label="查看待办" tone="pink" />
-          <EmptyState icon={<IconTasks size={28} />} title="把目标变成一步步行动" description="待办模块正在开发，暂时无法读取任务或完成状态。" />
-        </section>
-        <section className={`${styles.card} ${styles.reminders}`} aria-labelledby="reminders-title">
-          <CardHeading id="reminders-title" title="校园提醒" icon={<IconMegaphone size={23} />} to="/app/campus" label="查看信息" tone="pink" />
-          <EmptyState icon={<IconMegaphone size={28} />} title="不错过校园里的重要时刻" description="校园提醒功能暂未开放，之后可在这里查看重要通知。" />
-        </section>
-        <section className={`${styles.card} ${styles.shortcuts}`} aria-labelledby="shortcuts-title">
-          <CardHeading id="shortcuts-title" title="快捷入口" icon={<IconGrid size={23} />} />
-          <div className={styles.shortcutGrid}>{shortcuts.map((item) => <Link key={item.path} to={item.path} className={styles.shortcut}><span className={`${styles.shortcutIcon} ${styles[item.tone]}`}><item.icon size={21} /></span><span>{item.label}</span></Link>)}</div>
-        </section>
-        <section className={`${styles.card} ${styles.projects}`} aria-labelledby="projects-title">
-          <CardHeading id="projects-title" title="项目进展" icon={<IconGrowth size={23} />} to="/app/courses" label="查看项目" />
-          <EmptyState icon={<IconFolder size={28} />} title="每一份努力，都值得被记录" description="项目功能正在准备中，之后可在这里查看进度。" compact />
-        </section>
-        <section className={`${styles.card} ${styles.device}`} aria-labelledby="device-title">
-          <CardHeading id="device-title" title="我的设备" icon={<IconSettings size={23} />} to="/app/devices" label="查看设备" />
-          <div className={styles.deviceOverview}>
-            <AssetImage name="robotDevice" className={styles.deviceRobot} loading="lazy" />
-            <div><h3>智能伙伴</h3><p className={styles.deviceStatus}>暂时无法查看连接状态</p><p>设备功能正在准备中。</p></div>
-          </div>
-          <div className={styles.deviceChecks}>{['网络连接', '麦克风', '摄像头', '电量'].map((label) => <div key={label}><span>{label}</span><strong>未知</strong></div>)}</div>
-        </section>
+          <section className={styles.card} aria-labelledby="tasks-title">
+            <CardHeading id="tasks-title" title="待办计划" icon={<IconTasks size={23} />} to="/app/tasks" label="查看待办" tone="pink" badge={data.calendar ? String(data.calendar.tasks.length) : undefined} />
+            {pending.includes('calendar') ? <LoadingState /> : dueTasks.length ? (
+              <div className={styles.dataList}>
+                {dueTasks.map(task => <OverviewRow key={task.id} title={task.title} meta={taskLabel(task)} detail={taskStatus(task)} />)}
+              </div>
+            ) : <EmptyState title={data.calendar ? '暂时没有近期待办' : '待办数据暂不可读取'} description={data.calendar ? '新建待办后，会在这里和校园日历中同步显示。' : '可以进入待办页面稍后重试。'} />}
+          </section>
+
+          <section className={styles.card} aria-labelledby="events-title">
+            <CardHeading id="events-title" title="近期日程" icon={<IconMegaphone size={23} />} to="/app/calendar" label="查看日历" tone="pink" />
+            {pending.includes('calendar') ? <LoadingState /> : upcomingEvents.length ? (
+              <div className={styles.dataList}>
+                {upcomingEvents.map(item => <OverviewRow key={item.occurrenceId} title={item.title} meta={calendarLabel(item)} detail={item.location || (item.source === 'activity' ? '组织活动' : '个人日程')} />)}
+              </div>
+            ) : <EmptyState title={data.calendar ? '还没有近期活动' : '日程数据暂不可读取'} description={data.calendar ? '组织活动和个人日程会自动汇总到这里。' : '可以进入校园日历页面稍后重试。'} />}
+          </section>
+
+          <section className={styles.card} aria-labelledby="shortcuts-title">
+            <CardHeading id="shortcuts-title" title="快捷入口" icon={<IconGrid size={23} />} />
+            <div className={styles.shortcutGrid}>
+              {shortcuts.map(item => (
+                <Link key={item.path} to={item.path} className={styles.shortcut}>
+                  <span className={[styles.shortcutIcon, styles[item.tone]].join(' ')}><item.icon size={24} /></span>
+                  <span>{item.label}</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+
+          <section className={styles.card} aria-labelledby="projects-title">
+            <CardHeading id="projects-title" title="项目进展" icon={<IconGrowth size={23} />} to="/app/courses?view=projects" label="查看项目" badge={data.projects ? String(data.projects.length) : undefined} />
+            {pending.includes('projects') ? <LoadingState /> : projects.length ? (
+              <div className={styles.dataList}>
+                {projects.map(project => <OverviewRow key={project.id} title={project.name} meta={project.dueAt ? '计划于 ' + shortDate(project.dueAt) : '进行中'} detail={project.tags.length ? project.tags.slice(0, 2).join(' · ') : '项目任务已关联到统一待办'} />)}
+              </div>
+            ) : <EmptyState title={data.projects ? '还没有进行中的项目' : '项目数据暂不可读取'} description={data.projects ? '建立项目后，可将课程和待办关联起来。' : '可以进入课程与项目页面稍后重试。'} />}
+          </section>
+
+          <section className={styles.card} aria-labelledby="life-title">
+            <CardHeading id="life-title" title="生活与成长" icon={<IconGrowth size={23} />} />
+            <div className={styles.metricGrid}>
+              <MetricLink to="/app/ledger" label="本月支出" value={ledgerExpense} icon={<IconWallet size={17} />} />
+              <MetricLink to="/app/diary" label="日记与随手记" value={journalCount === null ? '—' : journalCount + ' 条'} icon={<IconCalendar size={17} />} />
+              <MetricLink to="/app/resources" label="资料与链接" value={resourceCount === null ? '—' : resourceCount + ' 份'} icon={<IconFolder size={17} />} />
+              <MetricLink to="/app/resources" label="实践成果" value={data.resources ? data.resources.achievementCount + ' 项' : '—'} icon={<IconGrowth size={17} />} />
+              <MetricLink to="/app/organizations" label="我的组织" value={data.organizations ? data.organizations.length + ' 个' : '—'} icon={<IconUsers size={17} />} />
+              <MetricLink to="/app/ledger" label="本月交易" value={data.ledger ? data.ledger.count + ' 笔交易' : '—'} icon={<IconWallet size={17} />} />
+            </div>
+            {data.partialError ? <p className={styles.summaryNote} role="status">部分模块暂时无法读取，其余摘要仍可查看。<button type="button" onClick={() => setRevision(value => value + 1)} disabled={data.loading}>重新读取</button></p> : null}
+          </section>
+
+
+        </div>
       </div>
     </div>
   );
 }
 
-function CardHeading({ id, title, icon, to, label, tone }: { id: string; title: string; icon: ReactNode; to?: string; label?: string; tone?: string }) {
-  return <div className={styles.cardHeading}><span className={tone === 'pink' ? styles.pinkHeading : styles.blueHeading}>{icon}</span><h2 id={id}>{title}</h2>{to ? <Link to={to}>{label}<IconArrowRight size={15} /></Link> : null}</div>;
+function uniqueCourses(items: CalendarOccurrence[]) {
+  const seen = new Set<string>();
+  return items
+    .filter(item => item.source === 'course' && !item.cancelled && Boolean(item.startsAt))
+    .sort((first, second) => occurrenceSortValue(first).localeCompare(occurrenceSortValue(second)))
+    .filter(item => {
+      if (seen.has(item.sourceId)) return false;
+      seen.add(item.sourceId);
+      return true;
+    });
 }
 
-function EmptyState({ icon, title, description, compact = false }: { icon: ReactNode; title: string; description: string; compact?: boolean }) {
-  return <div className={`${styles.emptyState} ${compact ? styles.compactEmpty : ''}`}><span className={styles.emptyIcon}>{icon}</span><h3>{title}</h3><p>{description}</p></div>;
+function occurrenceSortValue(item: CalendarOccurrence) {
+  return item.startsAt ?? item.startDate;
+}
+
+function taskSortValue(task: Task) {
+  return task.dueAt ?? task.startsAt ?? task.plannedDate ?? '9999';
+}
+
+function calendarLabel(item: CalendarOccurrence) {
+  if (item.startsAt) return dateTimeFormat.format(new Date(item.startsAt));
+  return dateFormat.format(new Date(item.startDate + 'T12:00:00+08:00')) + (item.allDay ? ' · 全天' : '');
+}
+
+function shortDate(value: string) {
+  return dateFormat.format(new Date(value));
+}
+
+function taskLabel(task: Task) {
+  if (task.dueAt) return '截止 ' + dateTimeFormat.format(new Date(task.dueAt));
+  if (task.plannedDate) return '计划 ' + dateFormat.format(new Date(task.plannedDate + 'T12:00:00+08:00'));
+  return '未设置日期';
+}
+
+function taskStatus(task: Task) {
+  return task.status === 'in_progress' ? '进行中' : task.priority === 'high' ? '高优先级' : '待完成';
+}
+
+function CardHeading({ id, title, icon, to, label, tone, badge }: { id: string; title: string; icon: ReactNode; to?: string; label?: string; tone?: string; badge?: string }) {
+  return <div className={styles.cardHeading}><span className={tone === 'pink' ? styles.pinkHeading : styles.blueHeading}>{icon}</span><h3 id={id}>{title}</h3>{badge ? <span className={styles.countBadge}>{badge}</span> : null}{to ? <Link to={to}>{label}<IconArrowRight size={15} /></Link> : null}</div>;
+}
+
+function OverviewRow({ title, meta, detail }: { title: string; meta: string; detail: string }) {
+  return <div className={styles.dataRow}><span className={styles.rowMarker} aria-hidden="true" /><div className={styles.rowCopy}><strong title={title}>{title}</strong><span>{meta}</span></div><span className={styles.rowDetail} title={detail}>{detail}</span></div>;
+}
+
+function MetricLink({ to, label, value, icon }: { to: string; label: string; value: string; icon: ReactNode }) {
+  return <Link to={to} className={styles.metricLink}><span className={styles.metricIcon} aria-hidden="true">{icon}</span><span className={styles.metricCopy}><span>{label}</span><strong>{value}</strong></span></Link>;
+}
+
+function LoadingState() {
+  return <div className={styles.loadingState} role="status" aria-label="正在读取账号数据"><span/><span/><span/></div>;
+}
+
+function EmptyState({ title, description }: { title: string; description: string }) {
+  return <div className={styles.emptyState}><span className={styles.emptyIcon}><IconBook size={28} /></span><h4>{title}</h4><p>{description}</p></div>;
 }

@@ -5,6 +5,7 @@ import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 
 import { config } from '../env.js';
 import { logger } from '../lib/logger.js';
+import { migrateLedgerCurrency } from './ledger-migration.js';
 
 /** 可注入的数据访问接口；测试与生产使用同一份 SQL 和事务实现。 */
 export interface DatabaseAccess {
@@ -16,10 +17,10 @@ export interface DatabaseAccess {
 }
 
 /** 兼容 src/ 与构建后的 dist/；schema.sql 由 copy-assets.mjs 随构建复制。 */
-function readSchema(): string {
+function readSchema(name = 'schema.sql'): string {
   const candidates = [
-    new URL('./schema.sql', import.meta.url),
-    new URL('../../src/db/schema.sql', import.meta.url),
+    new URL(`./${name}`, import.meta.url),
+    new URL(`../../src/db/${name}`, import.meta.url),
   ];
   const tried: string[] = [];
   for (const url of candidates) {
@@ -30,7 +31,7 @@ function readSchema(): string {
       // 尝试源文件回退路径。
     }
   }
-  throw new Error(`找不到 schema.sql，已尝试：\n  ${tried.join('\n  ')}\n请先执行 npm run build。`);
+  throw new Error(`找不到 ${name}，已尝试：\n  ${tried.join('\n  ')}\n请先执行 npm run build。`);
 }
 
 /** 打开并初始化一个独立连接。调用者负责关闭；:memory: 不创建任何文件。 */
@@ -42,6 +43,12 @@ export function openDatabase(file: string): DatabaseSync {
     db.exec('PRAGMA foreign_keys = ON;');
     db.exec('PRAGMA busy_timeout = 5000;');
     db.exec(readSchema());
+    db.exec(readSchema('ledger.sql'));
+    migrateLedgerCurrency(db);
+    db.exec(readSchema('robot.sql'));
+    db.exec(readSchema('journal.sql'));
+    db.exec(readSchema('resources.sql'));
+    db.exec(readSchema('campus.sql'));
     return db;
   } catch (error) {
     db.close();

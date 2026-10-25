@@ -1,0 +1,234 @@
+{
+  "campus.today.read": {
+    "scope": "campus.read",
+    "arguments": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "result": {
+      "$ref": "../../api/v1/openapi.json#/components/schemas/DailySummary"
+    },
+    "implementation": "planned"
+  },
+  "tasks.list": {
+    "scope": "tasks.read",
+    "arguments": {
+      "type": "object",
+      "properties": {
+        "view": {
+          "type": "string",
+          "enum": [
+            "all",
+            "today",
+            "upcoming",
+            "completed"
+          ]
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "result": {
+      "$ref": "../../api/v1/openapi.json#/components/schemas/TaskPage"
+    },
+    "implementation": "planned"
+  },
+  "tasks.get": {
+    "scope": "tasks.read",
+    "arguments": {
+      "type": "object",
+      "properties": {
+        "taskId": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        }
+      },
+      "required": [
+        "taskId"
+      ],
+      "additionalProperties": false
+    },
+    "result": {
+      "$ref": "../../api/v1/openapi.json#/components/schemas/Task"
+    },
+    "implementation": "planned"
+  },
+  "tasks.create_draft": {
+    "scope": "tasks.draft",
+    "arguments": {
+      "$ref": "../../api/v1/openapi.json#/components/schemas/TaskCreate"
+    },
+    "result": {
+      "$ref": "../../api/v1/openapi.json#/components/schemas/ActionDraft"
+    },
+    "implementation": "planned"
+  },
+  "tasks.complete_draft": {
+    "scope": "tasks.draft",
+    "arguments": {
+      "$ref": "../../api/v1/openapi.json#/components/schemas/TaskCompleteAction"
+    },
+    "result": {
+      "$ref": "../../api/v1/openapi.json#/components/schemas/ActionDraft"
+    },
+    "implementation": "planned"
+  },
+  "focus.get_active": {
+    "scope": "focus.read",
+    "arguments": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "result": {
+      "anyOf": [
+        {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/FocusSession"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "implementation": "planned"
+  },
+  "focus.start_draft": {
+    "scope": "focus.control",
+    "arguments": {
+      "$ref": "../../api/v1/openapi.json#/components/schemas/FocusCreate"
+    },
+    "result": {
+      "$ref": "../../api/v1/openapi.json#/components/schemas/ActionDraft"
+    },
+    "implementation": "planned"
+  },
+  "focus.pause": {
+    "scope": "focus.control",
+    "arguments": {
+      "type": "object",
+      "properties": {
+        "focusSessionId": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "expectedVersion": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Version"
+        }
+      },
+      "required": [
+        "focusSessionId",
+        "expectedVersion"
+      ],
+      "additionalProperties": false
+    },
+    "result": {
+      "$ref": "../../api/v1/openapi.json#/components/schemas/FocusSession"
+    },
+    "implementation": "planned"
+  },
+  "focus.finish": {
+    "scope": "focus.control",
+    "arguments": {
+      "type": "object",
+      "properties": {
+        "focusSessionId": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "expectedVersion": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Version"
+        }
+      },
+      "required": [
+        "focusSessionId",
+        "expectedVersion"
+      ],
+      "additionalProperties": false
+    },
+    "result": {
+      "$ref": "../../api/v1/openapi.json#/components/schemas/FocusSession"
+    },
+    "implementation": "planned"
+  },
+  "calendar.list": {
+    "scope": "calendar.read",
+    "arguments": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/DateOnly"
+        },
+        "to": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/DateOnly"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "additionalProperties": false
+    },
+    "result": {
+      "$ref": "../../api/v1/openapi.json#/components/schemas/CalendarOccurrencePage"
+    },
+    "implementation": "planned"
+  },
+  "calendar.create_draft": {
+    "scope": "calendar.draft",
+    "arguments": {
+      "$ref": "../../api/v1/openapi.json#/components/schemas/CalendarCreate"
+    },
+    "result": {
+      "$ref": "../../api/v1/openapi.json#/components/schemas/ActionDraft"
+    },
+    "implementation": "planned"
+  },
+  "ledger.create_draft": {
+    "scope": "ledger.draft",
+    "arguments": {
+      "$ref": "../../api/v1/openapi.json#/components/schemas/TransactionCreate"
+    },
+    "result": {
+      "$ref": "../../api/v1/openapi.json#/components/schemas/ActionDraft"
+    },
+    "implementation": "planned"
+  },
+  "journal.create_draft": {
+    "scope": "journal.draft",
+    "arguments": {
+      "$ref": "../../api/v1/openapi.json#/components/schemas/JournalCreate"
+    },
+    "result": {
+      "$ref": "../../api/v1/openapi.json#/components/schemas/ActionDraft"
+    },
+    "implementation": "planned"
+  },
+  "reminders.ack": {
+    "scope": "reminders.ack",
+    "arguments": {
+      "type": "object",
+      "properties": {
+        "occurrenceId": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Id"
+        },
+        "expectedVersion": {
+          "$ref": "../../api/v1/openapi.json#/components/schemas/Version"
+        }
+      },
+      "required": [
+        "occurrenceId",
+        "expectedVersion"
+      ],
+      "additionalProperties": false
+    },
+    "result": {
+      "$ref": "../../api/v1/openapi.json#/components/schemas/ReminderOccurrence"
+    },
+    "implementation": "planned"
+  }
+}
